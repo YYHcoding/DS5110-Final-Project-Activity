@@ -1,0 +1,173 @@
+# Data quality report
+
+Data audit for the Activity track (Team 3). Snapshots: 2026-06-15 (build) and
+2026-09-19 (test), from Inside Airbnb.
+
+How to reproduce: `make data`, then `make audit`. `make audit` runs
+`src/load.py` (builds `data/derived/airbnb.sqlite` from the raw files) and
+`src/validate.py` (11 checks, exits with an error if a rule is broken).
+Counts marked "raw" were measured on the raw CSV files before loading.
+
+## 1. What was loaded
+
+| File | Snapshot | Raw rows | Loaded | Rejected | Reason for rejection |
+|---|---|---:|---:|---:|---|
+| listings.csv.gz | June | 4,378 | 4,378 | 0 | |
+| reviews.csv.gz | June | 252,910 | 252,417 | 493 | listing not in this snapshot |
+| calendar.csv.gz | June | 1,611,110 | 1,597,970 | 13,140 | listing not in this snapshot |
+| listings.csv.gz | Sept | 4,368 | 4,368 | 0 | |
+| reviews.csv.gz | Sept | 267,731 | 267,731 | 0 | |
+| calendar.csv.gz | Sept | 1,594,327 | 1,594,327 | 0 | |
+
+Every raw row is either in a table or in the `rejects` table with a reason
+(`load_log` records the counts, and a validation check compares them).
+Hosts were moved to their own table: 1,406 hosts in June and 1,395 in September.
+
+Rule used: a row is rejected for broken structure (missing key, duplicate key,
+or pointing to a listing that does not exist). A row with a bad value is kept
+and the value is stored as NULL, so we do not lose listings.
+
+## 2. Duplicates
+
+| Finding | June | Sept |
+|---|---:|---:|
+| Duplicate listing `id` | 0 | 0 |
+| Fully identical listing rows (raw) | 0 | 0 |
+| Listings sharing host, name, latitude and longitude with another listing (raw) | 133 | 132 |
+| Review ids that appear under more than one listing | 0 | 300 ids, 1,186 rows |
+| Duplicate (`listing_id`, review `id`) | 0 | 0 |
+| Duplicate (`listing_id`, `date`) in calendar | 0 | 0 |
+
+- In September, 300 reviews are copied onto up to 7 listings each (same review
+  id, date and reviewer). `number_of_reviews` in listings counts these copies, so
+  review counts are inflated for those listings. This is why the key of `reviews`
+  is (`snapshot`, `listing_id`, `review_id`) and not `review_id` alone.
+- About 130 listings look like the same unit listed more than once by one host.
+  We keep them, because each has its own id and can disappear on its own, but
+  they are not independent observations.
+- Orphans in June: 493 reviews belong to 23 listings that are not in
+  listings.csv.gz, and 13,140 calendar rows belong to 36 such listings
+  (36 x 365). September has none.
+
+## 3. Encodings and formats
+
+| Finding | June | Sept |
+|---|---:|---:|
+| Listing descriptions containing HTML `<br` tags | 1,714 | 1,732 |
+| Review comments containing HTML `<br` tags | 31,126 | 33,310 |
+| Review comments containing carriage returns (raw) | 2,146 | 2,148 |
+| `amenities` values with `\uXXXX` escape codes (raw) | 2,273 | 2,321 |
+| Review comments with broken characters (mojibake, raw) | 1 | 1 |
+| Review comments with no text | 70 | 80 |
+
+- True/false columns are stored as the text `t` / `f`. We load them as 1 / 0.
+- Dates are text in `YYYY-MM-DD` form in all files (100% match the pattern).
+- 13 columns change type between the snapshots (integer in one, decimal in the
+  other), for example `bedrooms`, `minimum_nights` and `maximum_nights`. The
+  schema fixes one type per column.
+- The text fields are loaded as they are. The HTML tags must be removed before
+  any text feature is built.
+
+## 4. Sentinels and placeholder values
+
+| Finding | June | Sept |
+|---|---:|---:|
+| `maximum_nights` = 2147483647 in listings | 9 | 7 |
+| `maximum_nights` = 2147483647 in calendar rows | 2,520 | 2,453 |
+| `maximum_nights` = 1125 in listings (Airbnb default for "no limit") | 1,803 | 1,675 |
+| Columns that are 100% empty (of 90, raw) | 13 | 14 |
+| `bathrooms` empty (raw) | 1,030 (23.5%) | 4,368 (100%) |
+| `bedrooms` empty | 1,261 (28.8%) | 0 |
+| `bedrooms` = 0 | 2 | 529 |
+| `beds` empty | 929 (21.2%) | 122 (2.8%) |
+| `source` empty | 0 | 3,483 (79.7%) |
+| `host_listings_count` different from the host's real number of listings (raw) | 2,347 | 2,276 |
+
+- 2147483647 is the largest 32-bit integer, not a real number of nights. The
+  load script stores it as NULL and records the count in `value_fixes`. The
+  schema refuses it.
+- 1125 is kept: it is a real Airbnb setting, but it means "no limit", so the
+  column should not be used as a plain number.
+- Missing values are coded differently in the two snapshots. `bedrooms` is
+  empty for 28.8% of listings in June, but in September it is never empty and
+  0 appears 529 times. `source` is empty in September where June says
+  "city scrape". These columns cannot be compared across snapshots without care.
+- The empty columns include `host_since`, `host_response_rate`,
+  `host_acceptance_rate`, `instant_bookable` and `neighbourhood`. The data
+  dictionary lists them, but they carry no data here. We do not load them.
+- `host_listings_count` goes up to 3,750 and does not match the data. We use
+  `calculated_host_listings_count`, which matches the real row count for every
+  host (checked in `make audit`).
+
+## 5. Price parsing
+
+| Finding | June | Sept |
+|---|---:|---:|
+| Price stored as text like `$1,234.56` | all | all |
+| Non-empty prices that fail to parse | 0 | 0 |
+| Price missing | 685 (15.65%) | 882 (20.19%) |
+| Lowest / highest price | $7.50 / $3,689.38 | $30.44 / $4,815.00 |
+
+Missing price is not random:
+
+| Group | June missing | Sept missing |
+|---|---:|---:|
+| `availability_365` = 0 | 341 of 341 (100%) | 447 of 483 (92.5%) |
+| `availability_365` > 0 | 344 of 4,037 (8.5%) | 435 of 3,885 (11.2%) |
+| `source` = "previous scrape" | 498 of 846 (58.9%) | 577 of 885 (65.2%) |
+| other rows | 187 of 3,532 (5.3%) | 305 of 3,483 (8.8%) |
+
+- Price is missing when a listing has no open dates or was not re-scraped. So
+  missing price is a signal of inactivity, which is close to our outcome. We keep
+  these rows and store NULL. Dropping them would remove about one listing in six,
+  and mostly the inactive ones.
+- calendar.csv.gz has no price column in these snapshots, so price over time
+  cannot be studied.
+
+## 6. Snapshot timing and leakage
+
+| `last_scraped` | `source` | Listings |
+|---|---|---:|
+| 2026-06-15 | city scrape | 628 |
+| 2026-06-16 | city scrape | 2,904 |
+| 2026-07-06 | previous scrape | 846 |
+| 2026-09-19 | (empty) | 607 |
+| 2026-09-20 | (empty) | 2,876 |
+| 2026-09-20 | previous scrape | 885 |
+
+- The "June 15" snapshot was collected up to 2026-07-06. 846 June rows (19.3%)
+  are marked "previous scrape" and dated three weeks later.
+- 44 June listings have a `last_review` after June 15, and 81 loaded June
+  reviews are dated after June 15 (latest 2026-07-04). Features for the model
+  must use a cutoff date of 2026-06-15, or they will use information from after
+  the snapshot date.
+- Review scores, `first_review` and `last_review` are missing for exactly the
+  listings with 0 reviews: 901 in June (20.6%) and 789 in September (18.1%).
+  This is missing by design, not at random.
+
+## 7. Consistency between files and snapshots
+
+| Finding | Count |
+|---|---:|
+| `number_of_reviews` different from the rows in reviews.csv.gz | 0 in both |
+| `availability_365` different from the open days in calendar | 0 in June, 39 in Sept |
+| Listings with 366 calendar days instead of 365 | 0 in June, 7 in Sept |
+| Listings whose `host_id` changed between snapshots | 7 |
+| Listings whose `number_of_reviews` went down | 2 |
+| June listings with no host facts (18 listings, 7 hosts) | 18 |
+
+## 8. What this means for our outcome
+
+- 418 of the 4,378 June listings (9.5%) are not in September. 408 September
+  listings are new. 3,960 ids are in both.
+- The outcome "gone" is measured on ids. Because the same unit can be listed
+  twice (section 2) and listing owners can change (section 7), a listing that is
+  "gone" may still be on Airbnb under a new id.
+
+## 9. Corrections to the data card
+
+The audit showed two numbers in the data card were wrong. Both are corrected in
+`data/README.md`.
+
+- listings.csv.gz has 90 columns, not "about 75".
+- reviews.csv.gz has about 250,000 to 270,000 rows per snapshot, not "tens of thousands".

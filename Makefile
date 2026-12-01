@@ -19,3 +19,12 @@ data:
 	$(call get,2026-09-19,data,reviews.csv.gz)
 	$(call get,2026-09-19,visualisations,neighbourhoods.geojson)
 	cd data/raw && $(SHA) -c ../../MANIFEST.sha256
+
+# Build the SQLite database from data/raw and run the validation suite.
+# Fails (non-zero exit) when a validation rule is broken.
+PYTHON ?= python
+
+.PHONY: audit
+audit:
+	$(PYTHON) src/load.py
+	$(PYTHON) src/validate.py
