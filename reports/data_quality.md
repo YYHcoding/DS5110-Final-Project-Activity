@@ -5,7 +5,7 @@ Data audit for the Activity track (Team 3). Snapshots: 2026-06-15 (build) and
 
 How to reproduce: `make data`, then `make audit`. `make audit` runs
 `src/load.py` (builds `data/derived/airbnb.sqlite` from the raw files) and
-`src/validate.py` (11 checks, exits with an error if a rule is broken).
+`src/validate.py` (13 checks, exits with an error if a rule is broken).
 Counts marked "raw" were measured on the raw CSV files before loading.
 
 ## 1. What was loaded
@@ -59,7 +59,24 @@ and the value is stored as NULL, so we do not lose listings.
 | `amenities` values with `\uXXXX` escape codes (raw) | 2,273 | 2,321 |
 | Review comments with broken characters (mojibake, raw) | 1 | 1 |
 | Review comments with no text | 70 | 80 |
+| `license` starting with `STR-` (raw) | 2,429 | 2,484 |
+| `license` starting with `str-` in lower or mixed case (raw) | 98 | 80 |
+| `license` saying "Exempt: ..." with a reason (raw) | 576 | 545 |
+| `license` with other text, for example numbers starting with `LB-` (raw) | 47 | 47 |
+| `license` empty (raw) | 1,228 | 1,212 |
+| Licence numbers written in more than one spelling (raw) | 24 | 22 |
+| `bathrooms_text` values with no number, like "Half-bath" (raw) | 6 | 5 |
+| `bathrooms_text` values that mention "shared" (raw) | 876 | 862 |
 
+- `license` is free text, not a clean code. A bit more than half of the listings
+  have an `STR-` number, some of them in lower case. About 13% give a reason for
+  being exempt (hotel or motel: 362 in June) and 28% are empty. To use the
+  column it has to be grouped (licensed, exempt, empty), and licence numbers
+  have to be compared without looking at upper and lower case.
+- `bathrooms_text` holds the number and the type in one text, for example
+  "1.5 shared baths" (27 different texts in June). The number has to be parsed
+  out of it, because the `bathrooms` column is empty for all of September
+  (section 4).
 - True/false columns are stored as the text `t` / `f`. We load them as 1 / 0.
 - Dates are text in `YYYY-MM-DD` form in all files (100% match the pattern).
 - 13 columns change type between the snapshots (integer in one, decimal in the
@@ -75,6 +92,8 @@ and the value is stored as NULL, so we do not lose listings.
 | `maximum_nights` = 2147483647 in listings | 9 | 7 |
 | `maximum_nights` = 2147483647 in calendar rows | 2,520 | 2,453 |
 | `maximum_nights` = 1125 in listings (Airbnb default for "no limit") | 1,803 | 1,675 |
+| `minimum_nights` of exactly 29, 30 or 91 (raw) | 849 / 496 / 303 | 876 / 449 / 303 |
+| `minimum_nights` of 28 or more (raw) | 1,843 (42.1%) | 1,817 (41.6%) |
 | Columns that are 100% empty (of 90, raw) | 13 | 14 |
 | `bathrooms` empty (raw) | 1,030 (23.5%) | 4,368 (100%) |
 | `bedrooms` empty | 1,261 (28.8%) | 0 |
@@ -88,6 +107,10 @@ and the value is stored as NULL, so we do not lose listings.
   schema refuses it.
 - 1125 is kept: it is a real Airbnb setting, but it means "no limit", so the
   column should not be used as a plain number.
+- `minimum_nights` piles up at 29, 30 and 91, and the highest value is 400.
+  About 4 listings in 10 ask for 28 nights or more. These are long-stay
+  listings, so the column works better as a group (short stay, long stay) than
+  as a number.
 - Missing values are coded differently in the two snapshots. `bedrooms` is
   empty for 28.8% of listings in June, but in September it is never empty and
   0 appears 529 times. `source` is empty in September where June says
@@ -107,6 +130,19 @@ and the value is stored as NULL, so we do not lose listings.
 | Non-empty prices that fail to parse | 0 | 0 |
 | Price missing | 685 (15.65%) | 882 (20.19%) |
 | Lowest / highest price | $7.50 / $3,689.38 | $30.44 / $4,815.00 |
+| Prices under $30 | 108 (72 under $20) | 0 |
+| Price equal to `price_quote_price_per_night` (raw) | 3,693 of 3,693 | 3,481 of 3,486 |
+| Price quotes for a stay of 1 night (raw) | 1,543 | 1,549 |
+| Price quotes for a stay of 28 nights or more (raw) | 1,293 (35.0%) | 1,133 (32.5%) |
+
+- `price` is not a fixed nightly rate. It is the per-night price of one quoted
+  stay. The quotes differ in length and date: in June, 1,543 are for one night
+  and 1,293 for 28 nights or more, on 209 different check-in dates up to July
+  2027. A monthly quote can include a long-stay discount, so the prices of
+  short-stay and long-stay listings are not directly comparable.
+- June has 108 prices under $30 and September has none. The low end is not
+  priced the same way in the two snapshots, so price should not be compared
+  across snapshots without care.
 
 Missing price is not random:
 
@@ -117,10 +153,13 @@ Missing price is not random:
 | `source` = "previous scrape" | 498 of 846 (58.9%) | 577 of 885 (65.2%) |
 | other rows | 187 of 3,532 (5.3%) | 305 of 3,483 (8.8%) |
 
-- Price is missing when a listing has no open dates or was not re-scraped. So
-  missing price is a signal of inactivity, which is close to our outcome. We keep
-  these rows and store NULL. Dropping them would remove about one listing in six,
-  and mostly the inactive ones.
+- Price is missing for all June listings with no open dates and for most
+  "previous scrape" rows. No open dates can mean inactive, fully booked or
+  blocked, so a missing price is not proof of inactivity. It does not go with
+  leaving either: 7.9% of June listings with no price are gone in September
+  (54 of 685), against 9.9% of those with a price (364 of 3,693). We keep these
+  rows and store NULL. Dropping them would remove one listing in six, and not
+  at random.
 - calendar.csv.gz has no price column in these snapshots, so price over time
   cannot be studied.
 
@@ -137,6 +176,13 @@ Missing price is not random:
 
 - The "June 15" snapshot was collected up to 2026-07-06. 846 June rows (19.3%)
   are marked "previous scrape" and dated three weeks later.
+- The late dates affect every column, not only reviews. Price, availability and
+  host facts describe the day in `last_scraped`: June 16 for 2,904 listings,
+  July 6 for 846. Reviews have dates and can be cut back to June 15. These
+  columns cannot. The 846 late rows also leave more often (12.5% against 8.8%),
+  so the model should be run with and without them.
+- A listing's calendar starts on the day it was scraped: June 15 for 629
+  listings, June 16 for 2,903 and July 6 for 846.
 - 44 June listings have a `last_review` after June 15, and 81 loaded June
   reviews are dated after June 15 (latest 2026-07-04). Features for the model
   must use a cutoff date of 2026-06-15, or they will use information from after

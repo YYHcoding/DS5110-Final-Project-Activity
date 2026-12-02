@@ -45,12 +45,14 @@ Roles — Data Audit: same as for the proposal (Model: Yanhui, Delivery: Christo
 
 Contributions — Milestone 2: Data Audit
 
-- Niranjan: SQLite schema with normalized hosts, load script that reports and rejects bad rows, validation checks, and the data quality report. 
+- Niranjan: Designed the SQLite schema and wrote the load script, the validation checks in `make audit` with their tests, and the data quality report; fixed the points from Yanhui's review and reviewed the limits section. [PR #8](https://github.com/YYHcoding/DS5110-Final-Project-Activity/pull/8), [PR #10](https://github.com/YYHcoding/DS5110-Final-Project-Activity/pull/10), reviewed [PR #9](https://github.com/YYHcoding/DS5110-Final-Project-Activity/pull/9)
 - Yanhui Yang: "What this data cannot answer" report (outcome definitions and limitations). 
 - Christoph Dittrich: Added the tests to `make audit`, wrote the How to run section, ran the fresh-clone `make data` / `make audit` check.
+Contributions — Milestone 2: Data Audit
+
 
 ## AI use
 
-- Niranjan: the data card content is my own work. I used Claude (Anthropic) as an assistant for three specific tasks: wording one line of the data card (the data dictionary reference), running the fresh-clone `make data` test, and first drafts of my review comments and of this README update. I read, corrected, and approved each one before it was committed or posted. For the data audit, the analysis decisions are mine: what counts as a bad row, which columns and rules go into the schema, which checks to run, and what the findings mean for our question. Claude (Anthropic) provided coding support: it helped me draft the scripts that carry out those decisions, and I reviewed and revised them until I could explain every part.
+- Niranjan: The data card content and the audit decisions are my own: what counts as a bad row, the schema rules, which checks to run, and what the findings mean for our question. I used Claude (Anthropic) for support: wording one line of the data card, running the fresh-clone `make data` test, and drafting help on my review comments and the data audit. I reviewed and revised everything.
 - Christoph: I used Claude to help me brainstorm what an ideal file structure could look like for the repository. I also used Claude to help me correct a few minor errors that I encountered when writing the makefile. Finally, I used Claude to help guide me through generating MANIFEST.sha256. I read and verified everything that Claude helped me with.
 - Yanhui: I used ChatGPT (OpenAI) to help organize and refine the Activity Track research question, clarify the outcome definitions and data limitations, and improve the wording and structure of my project documentation. I also used it to better understand the project requirements and GitHub collaboration workflow. I reviewed and revised the AI-assisted content before submitting my contributions and remain responsible for the final work.
