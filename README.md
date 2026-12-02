@@ -11,6 +11,19 @@ Our project aims to predict which publicly observed Airbnb listings in Boston wi
 - Run `make audit` to build the SQLite database in `data/derived/` and run the validation checks. The findings are in the quality report: [reports/data_quality.md](reports/data_quality.md).
 - Details are in the data card: [data/README.md](data/README.md).
 
+## How to run
+
+Requires Python 3.11+, `make` and `curl`.
+
+    git clone https://github.com/YYHcoding/DS5110-Final-Project-Activity.git
+    cd DS5110-Final-Project-Activity
+    python3 -m venv .venv && source .venv/bin/activate
+    pip install -r requirements.txt
+    make data    # download both snapshots and verify checksums
+    make audit   # build data/derived/airbnb.sqlite, run validation checks and tests
+
+`make audit` stops with an error message if any validation rule is broken.
+
 ## Team
 
 Roles — Proposal to Data Audit (Nov 16–23, 2026)
@@ -26,6 +39,15 @@ Contributions — Milestone 1: Proposal
 - Yanhui Yang: Drafted the Activity Track research question and proposed outcome definition; reviewed the Data Card. [PR #3](https://github.com/YYHcoding/DS5110-Final-Project-Activity/pull/3)
 - Niranjan: Prepared the Data Card covering sources, snapshots, licensing, files, limitations, and checksums; tested `make data` from a fresh clone and reviewed the repository skeleton. [PR #1](https://github.com/YYHcoding/DS5110-Final-Project-Activity/pull/1)
 - Christoph Dittrich: Set up the repository skeleton, the Makefile with `make data`, pinned requirements, `.gitignore`, `MANIFEST.sha256`, and the data release. [PR #5](https://github.com/YYHcoding/DS5110-Final-Project-Activity/pull/5)
+
+
+Roles — Data Audit: same as for the proposal (Model: Yanhui, Delivery: Christoph, Data: Niranjan).
+
+Contributions — Milestone 2: Data Audit
+
+- Niranjan: SQLite schema with normalized hosts, load script that reports and rejects bad rows, validation checks, and the data quality report. 
+- Yanhui Yang: "What this data cannot answer" report (outcome definitions and limitations). 
+- Christoph Dittrich: Added the tests to `make audit`, wrote the How to run section, ran the fresh-clone `make data` / `make audit` check.
 
 ## AI use
 
