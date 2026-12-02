@@ -47,12 +47,11 @@ Contributions — Milestone 2: Data Audit
 
 - Niranjan: Designed the SQLite schema and wrote the load script, the validation checks in `make audit` with their tests, and the data quality report; fixed the points from Yanhui's review and reviewed the limits section. [PR #8](https://github.com/YYHcoding/DS5110-Final-Project-Activity/pull/8), [PR #10](https://github.com/YYHcoding/DS5110-Final-Project-Activity/pull/10), reviewed [PR #9](https://github.com/YYHcoding/DS5110-Final-Project-Activity/pull/9)
 - Yanhui Yang: "What this data cannot answer" report (outcome definitions and limitations). 
-- Christoph Dittrich: Added the tests to `make audit`, wrote the How to run section, ran the fresh-clone `make data` / `make audit` check.
-Contributions — Milestone 2: Data Audit
+- Christoph Dittrich: Added the tests to `make audit`, wrote the How to run section, ran the fresh-clone `make data` / `make audit` check. Reviewed and approved Niranjan and Yanhui's pull requests.
 
 
 ## AI use
 
 - Niranjan: The data card content and the audit decisions are my own: what counts as a bad row, the schema rules, which checks to run, and what the findings mean for our question. I used Claude (Anthropic) for support: wording one line of the data card, running the fresh-clone `make data` test, and drafting help on my review comments and the data audit. I reviewed and revised everything.
-- Christoph: I used Claude to help me brainstorm what an ideal file structure could look like for the repository. I also used Claude to help me correct a few minor errors that I encountered when writing the makefile. Finally, I used Claude to help guide me through generating MANIFEST.sha256. I read and verified everything that Claude helped me with.
+- Christoph: I used Claude to help me brainstorm what an ideal file structure could look like for the repository. I also used Claude to help me correct a few minor errors that I encountered when writing the makefile. Finally, I used Claude to help guide me through generating MANIFEST.sha256. I read and verified everything that Claude helped me with. For Milestone 2, I used Claude to help me figure out why requirements.txt does not install in ds5110, and updated the file accordingly. 
 - Yanhui: I used ChatGPT (OpenAI) to help organize and refine the Activity Track research question, clarify the outcome definitions and data limitations, and improve the wording and structure of my project documentation. I also used it to better understand the project requirements and GitHub collaboration workflow. I reviewed and revised the AI-assisted content before submitting my contributions and remain responsible for the final work.
