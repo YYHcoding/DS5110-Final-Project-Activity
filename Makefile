@@ -22,9 +22,10 @@ data:
 
 # Build the SQLite database from data/raw and run the validation suite.
 # Fails (non-zero exit) when a validation rule is broken.
-PYTHON ?= python
+PYTHON ?= python3
 
 .PHONY: audit
 audit:
 	$(PYTHON) src/load.py
 	$(PYTHON) src/validate.py
+	$(PYTHON) -m pytest -q tests/
