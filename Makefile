@@ -28,4 +28,4 @@ PYTHON ?= python3
 audit:
 	$(PYTHON) src/load.py
 	$(PYTHON) src/validate.py
-  $(PYTHON) -m pytest -q tests/
+	$(PYTHON) -m pytest -q tests/
