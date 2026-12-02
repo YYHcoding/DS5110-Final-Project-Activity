@@ -16,8 +16,28 @@ DB = Path("data/derived/airbnb.sqlite")
 # (rule in words, query that counts the rows breaking it)
 CHECKS = [
     (
-        "all 3 raw files of both snapshots were loaded with at least one row",
-        "SELECT 6 - COUNT(*) FROM load_log WHERE n_loaded > 0",
+        "each of the 6 expected raw files was loaded with at least one row",
+        """
+        WITH expected(snapshot, source_file) AS (
+            VALUES ('2026-06-15', 'listings.csv.gz'),
+                   ('2026-06-15', 'reviews.csv.gz'),
+                   ('2026-06-15', 'calendar.csv.gz'),
+                   ('2026-09-19', 'listings.csv.gz'),
+                   ('2026-09-19', 'reviews.csv.gz'),
+                   ('2026-09-19', 'calendar.csv.gz')
+        )
+        SELECT COUNT(*) FROM expected AS e
+        WHERE NOT EXISTS (
+            SELECT 1 FROM load_log AS l
+            WHERE l.snapshot = e.snapshot
+              AND l.source_file = e.source_file
+              AND l.n_loaded > 0
+        )
+        """,
+    ),
+    (
+        "load_log holds those 6 files and nothing else",
+        "SELECT ABS(COUNT(*) - 6) FROM load_log",
     ),
     (
         "load_log matches the real row counts in listings, reviews and calendar",
@@ -93,6 +113,17 @@ CHECKS = [
             SELECT COUNT(*) FROM calendar AS c
             WHERE c.snapshot = l.snapshot AND c.listing_id = l.id
         ) NOT IN (365, 366)
+        """,
+    ),
+    (
+        "calendar days of each listing are consecutive",
+        """
+        SELECT COUNT(*) FROM (
+            SELECT julianday(date) - julianday(LAG(date) OVER (
+                       PARTITION BY snapshot, listing_id ORDER BY date)) AS gap
+            FROM calendar
+        )
+        WHERE gap <> 1
         """,
     ),
     (
