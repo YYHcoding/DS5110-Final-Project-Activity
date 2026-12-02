@@ -28,9 +28,9 @@
 ## Files
 | File | Grain | Rows (approx.) | Main use |
 |---|---|---|---|
-| listings.csv.gz | one row per listing, about 75 columns | a few thousand | features, hosts, outcome (match on `id`) |
+| listings.csv.gz | one row per listing, 90 columns | about 4,400 | features, hosts, outcome (match on `id`) |
 | calendar.csv.gz | one row per listing per date | over 1 million | availability, scale |
-| reviews.csv.gz | one row per review | tens of thousands | review activity over time, text check |
+| reviews.csv.gz | one row per review | about 250,000 to 270,000 | review activity over time, text check |
 | neighbourhoods.geojson | one polygon per neighbourhood | about 25 | grouping, optional maps |
 
 ## Known limits
