@@ -46,7 +46,7 @@ Roles — Data Audit: same as for the proposal (Model: Yanhui, Delivery: Christo
 Contributions — Milestone 2: Data Audit
 
 - Niranjan: Designed the SQLite schema and wrote the load script, the validation checks in `make audit` with their tests, and the data quality report; fixed the points from Yanhui's review and reviewed the limits section. [PR #8](https://github.com/YYHcoding/DS5110-Final-Project-Activity/pull/8), [PR #10](https://github.com/YYHcoding/DS5110-Final-Project-Activity/pull/10), reviewed [PR #9](https://github.com/YYHcoding/DS5110-Final-Project-Activity/pull/9)
-- Yanhui Yang: "What this data cannot answer" report (outcome definitions and limitations). 
+- Yanhui Yang: - Yanhui Yang: Defined the listing disappearance outcome and documented what the data cannot answer; updated the limitations report with empirical findings, missingness analysis, temporal leakage risks, and modeling recommendations. Conducted a substantive review of the data audit implementation and identified issues that informed subsequent improvements. [PR #4](https://github.com/YYHcoding/DS5110-Final-Project-Activity/pull/4), [PR #9](https://github.com/YYHcoding/DS5110-Final-Project-Activity/pull/9) (commit `4437a83`), reviewed [PR #8](https://github.com/YYHcoding/DS5110-Final-Project-Activity/pull/8), with follow-up fixes in [PR #10](https://github.com/YYHcoding/DS5110-Final-Project-Activity/pull/10).
 - Christoph Dittrich: Added the tests to `make audit`, wrote the How to run section, ran the fresh-clone `make data` / `make audit` check. Reviewed and approved Niranjan and Yanhui's pull requests.
 
 
