@@ -50,8 +50,16 @@ Contributions — Milestone 2: Data Audit
 - Christoph Dittrich: Added the tests to `make audit`, wrote the How to run section, ran the fresh-clone `make data` / `make audit` check. Reviewed and approved Niranjan and Yanhui's pull requests.
 
 
+Contributions — Milestone 3: Prototype review
+
+- Christoph Dittrich (Data Lead): Added the March 2026 snapshot (2026-03-28) so the Activity track has a time-based split (train March → June, test June → September), extending `make data`, the load script, the validation checks (6 → 9 files), the data card, `MANIFEST.sha256` and the `data-v1` release without changing the existing files. Built the modeling table (`src/features.py`): labels from consecutive snapshots, the June 15 cutoff rule for review features and a `late_scrape` flag, calendar features in SQL with window functions (`sql/calendar_features.sql`), and row-count checks on every join. Compared how March is coded against June and September (partial scrape, empty `price`, `bedrooms` and `source` coding) and wrote the missingness argument (`reports/missingness.md`), with `src/audit_numbers.py` reproducing every number cited. 
+
 ## AI use
 
 - Niranjan: The data card content and the audit decisions are my own: what counts as a bad row, the schema rules, which checks to run, and what the findings mean for our question. I used Claude (Anthropic) for support: wording one line of the data card, running the fresh-clone `make data` test, and drafting help on my review comments and the data audit. I reviewed and revised everything.
 - Christoph: I used Claude to help me brainstorm what an ideal file structure could look like for the repository. I also used Claude to help me correct a few minor errors that I encountered when writing the makefile. Finally, I used Claude to help guide me through generating MANIFEST.sha256. I read and verified everything that Claude helped me with. For Milestone 2, I used Claude to help me figure out why requirements.txt does not install in ds5110, and updated the file accordingly. 
+
+For milestone 3 I used Claude to help me draft the initial structure of audit_numbers.py just to understand what we would need to include here. I made additions/changes/edits where neccessary and checked everything for understanding and accuracy. I also used Claude to help me draft the intial function structure/skeleton of features.py. Finally, I used Claude to generate an intial version of the missingness.md file/report based on the numbers that we get when audit_numbers.py is run. I double checked all the data/explanations for completeness and accuracy and made additions/edits where neccessary.
+
+
 - Yanhui: I used ChatGPT (OpenAI) to help organize and refine the Activity Track research question, clarify the outcome definitions and data limitations, and improve the wording and structure of my project documentation. I also used it to better understand the project requirements and GitHub collaboration workflow. I reviewed and revised the AI-assisted content before submitting my contributions and remain responsible for the final work.
