@@ -10,6 +10,10 @@ get = mkdir -p data/raw/$(1) && \
 
 .PHONY: data
 data:
+	$(call get,2026-03-28,data,listings.csv.gz)
+	$(call get,2026-03-28,data,calendar.csv.gz)
+	$(call get,2026-03-28,data,reviews.csv.gz)
+	$(call get,2026-03-28,visualisations,neighbourhoods.geojson)
 	$(call get,2026-06-15,data,listings.csv.gz)
 	$(call get,2026-06-15,data,calendar.csv.gz)
 	$(call get,2026-06-15,data,reviews.csv.gz)
@@ -24,8 +28,12 @@ data:
 # Fails (non-zero exit) when a validation rule is broken.
 PYTHON ?= python3
 
-.PHONY: audit
+.PHONY: audit features
 audit:
 	$(PYTHON) src/load.py
 	$(PYTHON) src/validate.py
 	$(PYTHON) -m pytest -q tests/
+
+# Build the modeling table (data/derived/model_table.parquet) from the SQLite database.
+features:
+	$(PYTHON) src/features.py
