@@ -9,6 +9,10 @@ If we look at a listing on one snapshot date, can we tell whether it will be
 **gone** by the next snapshot around three months later? This is just about
 predicting who disappears. We are not trying to say why they leave.
 
+**Who this applies to:** Boston listings that Inside Airbnb's scrape found on the
+snapshot day. Listings that Airbnb hides or removes before a scrape never show
+up in the files, so we cannot say anything about them.
+
 ## 2. Validation scheme
 
 | | Features from | Answers from | Listings | Gone |
@@ -33,6 +37,14 @@ predicting who disappears. We are not trying to say why they leave.
   equals the share that left), precision, recall, and how many listings get
   flagged at the 0.5 cutoff, along with `precision_top10`: how many actually left
   in the riskiest 10% of listings.
+- **Decision threshold: 0.5.** A listing is flagged when its predicted chance of
+  leaving is 0.5 or more. Because leavers and stayers count equally in training
+  (`class_weight="balanced"`), 0.5 is the even point. It was fixed before
+  scoring June and not moved afterwards.
+- **Intervals.** For each group of test rows we report the gain: PR-AUC minus
+  the share that left (what a random guess scores). The 95% interval comes from
+  1,000 bootstrap resamples with a fixed seed. We resample whole hosts, not
+  single listings, because a host's listings tend to leave together.
 
 ## 3. Features
 
@@ -68,7 +80,29 @@ On the June test set (main features):
 Adding the doubtful columns gives PR-AUCs of 0.100, 0.131, 0.156, and 0.096 on
 those same rows.
 
+Gain over a random guess (PR-AUC minus the share gone), main features:
+
+| Test rows | Gain | 95% interval |
+|---|---|---|
+| All June | 0.005 | -0.009 to 0.023 |
+| Without the 846 late rows | 0.031 | 0.008 to 0.066 |
+| Also in March | 0.084 | 0.035 to 0.181 |
+| New since March | -0.017 | -0.031 to -0.001 |
+
+![Precision-recall curve on the June test pair](figures/pr_curve.png)
+
+The figure shows the precision-recall curve for all June listings and for the
+June listings that were also in March. The dotted lines are what a random guess
+scores, and the dots mark the 0.5 threshold. The vertical axis stops at 0.5; the
+first few points at the far left jump higher but rest on a handful of listings.
+
 ## 5. What it means
+
+**Preliminary finding:** on all June listings the model's gain over a random
+guess is 0.005, with a 95% interval from -0.009 to 0.023. The interval includes
+zero, so on June as a whole we cannot tell the model apart from guessing. For
+June listings that were also in March the gain is 0.084 (0.035 to 0.181), which
+is clearly above zero.
 
 - **The model does not carry over to June as a whole.** Test PR-AUC is 0.100
   against a 0.095 random baseline. Going only by the March CV score (0.285)
