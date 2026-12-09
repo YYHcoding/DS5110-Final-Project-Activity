@@ -17,7 +17,8 @@ import pandas as pd
 RAW = Path("data/raw")
 DB = Path("data/derived/airbnb.sqlite")
 SCHEMA = Path("sql/schema.sql")
-SNAPSHOTS = {"2026-06-15": "build", "2026-09-19": "test"}
+# build: used to train (March -> June pair); test: label for the June -> September pair
+SNAPSHOTS = {"2026-03-28": "build", "2026-06-15": "build", "2026-09-19": "test"}
 PLACEHOLDER = 2147483647  # largest 32-bit integer; Airbnb uses it for "no maximum"
 
 

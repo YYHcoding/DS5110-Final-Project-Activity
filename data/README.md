@@ -13,8 +13,10 @@
   real columns in each snapshot.
 
 ## Snapshots
-- Build: 2026-06-15, used to develop the analysis
-- Test: 2026-09-19, used to check whether the finding still holds
+- 2026-03-28, 2026-06-15 and 2026-09-19, three consecutive quarterly scrapes.
+- Build pair: features from 2026-03-28, outcome from 2026-06-15 (model training).
+- Test pair: features from 2026-06-15, outcome from 2026-09-19 (testing and the
+  later-snapshot check). This gives the time-based split the Activity track needs.
 - Our outcome compares a listing across two snapshots: features come from the earlier
   snapshot and the outcome (gone or dormant) from the next one.
 

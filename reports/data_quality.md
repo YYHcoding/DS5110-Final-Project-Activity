@@ -217,3 +217,28 @@ The audit showed two numbers in the data card were wrong. Both are corrected in
 
 - listings.csv.gz has 90 columns, not "about 75".
 - reviews.csv.gz has about 250,000 to 270,000 rows per snapshot, not "tens of thousands".
+
+## 10. March snapshot (2026-03-28)
+
+Added so the Activity track has two snapshot pairs: March -> June to train and
+June -> September to test. Numbers from `python src/audit_numbers.py`.
+
+- **Same 90 columns** as June and September.
+- **Partial scrape:** 1,881 listings and 741 hosts, against about 4,400 listings and
+  1,400 hosts in June and September. The March listings are more established (median 52
+  reviews against 13 in June; 76% entire homes against 69%). The training pair
+  therefore covers a narrower population than the test pair.
+- **`price` is empty in every March row.** It cannot be used as a feature.
+- **No late scrapes:** every March row was scraped on 2026-03-28 and marked "city scrape",
+  so the June cutoff rule (reviews up to the snapshot date, `late_scrape` flag) changes
+  nothing in March. In June it flags the 846 "previous scrape" rows.
+- **`bedrooms` coding:** March and September record "no bedroom" as 0 (258 and 529 rows)
+  and have no empty values. June has 1,261 empty values and only 2 zeros; the same June
+  listings show 0 (475) or 1 (688) bedrooms in September.
+- **`source` coding:** March has only "city scrape", June "city scrape" and "previous
+  scrape", September empty and "previous scrape". `source` is not used as a feature;
+  `late_scrape` is computed from dates instead.
+- **Outcome:** 7.1% of March listings are gone by June, against 9.5% of June listings by
+  September. The `dormant` rule hardly fires in March -> June (0.2% against 8.5%), so
+  `gone` stays the primary outcome.
+

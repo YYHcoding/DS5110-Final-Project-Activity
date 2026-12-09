@@ -16,10 +16,13 @@ DB = Path("data/derived/airbnb.sqlite")
 # (rule in words, query that counts the rows breaking it)
 CHECKS = [
     (
-        "each of the 6 expected raw files was loaded with at least one row",
+        "each of the 9 expected raw files was loaded with at least one row",
         """
         WITH expected(snapshot, source_file) AS (
-            VALUES ('2026-06-15', 'listings.csv.gz'),
+            VALUES ('2026-03-28', 'listings.csv.gz'),
+                   ('2026-03-28', 'reviews.csv.gz'),
+                   ('2026-03-28', 'calendar.csv.gz'),
+                   ('2026-06-15', 'listings.csv.gz'),
                    ('2026-06-15', 'reviews.csv.gz'),
                    ('2026-06-15', 'calendar.csv.gz'),
                    ('2026-09-19', 'listings.csv.gz'),
@@ -36,8 +39,8 @@ CHECKS = [
         """,
     ),
     (
-        "load_log holds those 6 files and nothing else",
-        "SELECT ABS(COUNT(*) - 6) FROM load_log",
+        "load_log holds those 9 files and nothing else",
+        "SELECT ABS(COUNT(*) - 9) FROM load_log",
     ),
     (
         "load_log matches the real row counts in listings, reviews and calendar",
