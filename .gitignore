@@ -225,3 +225,6 @@ __marimo__/
 # Data (never committed)
 data/raw/
 data/derived/
+
+# macOS metadata
+.DS_Store

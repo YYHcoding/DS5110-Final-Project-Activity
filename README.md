@@ -6,23 +6,64 @@ Our project aims to predict which publicly observed Airbnb listings in Boston wi
 
 ## Data
 
-- Source: [Inside Airbnb](https://insideairbnb.com/get-the-data/), Boston snapshots of 2026-06-15 and 2026-09-19, licensed under CC BY 4.0.
+- Source: [Inside Airbnb](https://insideairbnb.com/get-the-data/), Boston snapshots of 2026-03-28, 2026-06-15 and 2026-09-19, licensed under CC BY 4.0.
 - Run `make data` to download the snapshot files into `data/raw/` and verify them against `MANIFEST.sha256`.
 - Run `make audit` to build the SQLite database in `data/derived/` and run the validation checks. The findings are in the quality report: [reports/data_quality.md](reports/data_quality.md).
 - Details are in the data card: [data/README.md](data/README.md).
 
 ## How to run
 
-Requires Python 3.11+, `make` and `curl`.
+The Milestone 3 pipeline was tested using Python 3.12
+on macOS (Apple Silicon). Requires Python, make, curl,
+and either sha256sum or shasum.
 
     git clone https://github.com/YYHcoding/DS5110-Final-Project-Activity.git
     cd DS5110-Final-Project-Activity
-    python3 -m venv .venv && source .venv/bin/activate
-    pip install -r requirements.txt
-    make data    # download both snapshots and verify checksums
-    make audit   # build data/derived/airbnb.sqlite, run validation checks and tests
+    python3.12 -m venv .venv
+    source .venv/bin/activate
+    python -m pip install -r requirements.txt
+    make all PYTHON=python
 
-`make audit` stops with an error message if any validation rule is broken.
+The complete pipeline runs the following stages sequentially:
+
+| Command | Purpose |
+|---|---|
+| `make data` | Download three snapshots and verify checksums |
+| `make audit` | Build SQLite, validate data, and run unit tests |
+| `make features` | Generate the modeling table |
+| `make eda` | Generate exploratory figures and statistics |
+| `make model` | Train and evaluate the baseline model |
+
+Each stage can also be run individually in the same order.
+
+The pipeline stops if a stage fails.
+
+### Milestone 3 reports
+
+- [Data quality](reports/data_quality.md)
+- [Missingness analysis](reports/missingness.md)
+- [Exploratory data analysis](reports/eda.md)
+- [Baseline model](reports/model_prototype.md)
+- [Activity track limitations](reports/activity_limits.md)
+
+### Preliminary finding
+
+The March training snapshot contains 1,881 listings,
+while the June holdout contains 4,378 listings.
+
+Approximately 60.1% of June listings were not observed
+in March. These listings have substantially fewer
+reviews and different missingness patterns.
+
+The main logistic regression model achieves average
+precision of 0.285 in March grouped cross-validation,
+but only 0.100 on the full June holdout, compared with
+a random-ranking baseline of 0.095.
+
+Performance is stronger for previously observed listings
+and for the on-time subset. Snapshot coverage, missingness,
+and scrape timing are important limitations when
+interpreting temporal generalization.
 
 ## Team
 
@@ -46,14 +87,25 @@ Roles — Data Audit: same as for the proposal (Model: Yanhui, Delivery: Christo
 Contributions — Milestone 2: Data Audit
 
 - Niranjan: Designed the SQLite schema and wrote the load script, the validation checks in `make audit` with their tests, and the data quality report; fixed the points from Yanhui's review and reviewed the limits section. [PR #8](https://github.com/YYHcoding/DS5110-Final-Project-Activity/pull/8), [PR #10](https://github.com/YYHcoding/DS5110-Final-Project-Activity/pull/10), reviewed [PR #9](https://github.com/YYHcoding/DS5110-Final-Project-Activity/pull/9)
-- Yanhui Yang: - Yanhui Yang: Defined the listing disappearance outcome and documented what the data cannot answer; updated the limitations report with empirical findings, missingness analysis, temporal leakage risks, and modeling recommendations. Conducted a substantive review of the data audit implementation and identified issues that informed subsequent improvements. [PR #4](https://github.com/YYHcoding/DS5110-Final-Project-Activity/pull/4), [PR #9](https://github.com/YYHcoding/DS5110-Final-Project-Activity/pull/9) (commit `4437a83`), reviewed [PR #8](https://github.com/YYHcoding/DS5110-Final-Project-Activity/pull/8), with follow-up fixes in [PR #10](https://github.com/YYHcoding/DS5110-Final-Project-Activity/pull/10).
+- Yanhui Yang: Defined the listing disappearance outcome and documented what the data cannot answer; updated the limitations report with empirical findings, missingness analysis, temporal leakage risks, and modeling recommendations. Conducted a substantive review of the data audit implementation and identified issues that informed subsequent improvements. [PR #4](https://github.com/YYHcoding/DS5110-Final-Project-Activity/pull/4), [PR #9](https://github.com/YYHcoding/DS5110-Final-Project-Activity/pull/9) (commit `4437a83`), reviewed [PR #8](https://github.com/YYHcoding/DS5110-Final-Project-Activity/pull/8), with follow-up fixes in [PR #10](https://github.com/YYHcoding/DS5110-Final-Project-Activity/pull/10).
 - Christoph Dittrich: Added the tests to `make audit`, wrote the How to run section, ran the fresh-clone `make data` / `make audit` check. Reviewed and approved Niranjan and Yanhui's pull requests.
 
+
+Roles — Milestone 3: Prototype review
+
+| Team member | Role |
+|---|---|
+| Yanhui Yang | Delivery Lead |
+| Christoph Dittrich | Data Lead |
+| Niranjan | Model Lead |
 
 Contributions — Milestone 3: Prototype review
 
 - Christoph Dittrich (Data Lead): Added the March 2026 snapshot (2026-03-28) so the Activity track has a time-based split (train March → June, test June → September), extending `make data`, the load script, the validation checks (6 → 9 files), the data card, `MANIFEST.sha256` and the `data-v1` release without changing the existing files. Built the modeling table (`src/features.py`): labels from consecutive snapshots, the June 15 cutoff rule for review features and a `late_scrape` flag, calendar features in SQL with window functions (`sql/calendar_features.sql`), and row-count checks on every join. Compared how March is coded against June and September (partial scrape, empty `price`, `bedrooms` and `source` coding) and wrote the missingness argument (`reports/missingness.md`), with `src/audit_numbers.py` reproducing every number cited. 
 - Niranjan (Model Lead): Wrote the prototype model (`src/model.py`): logistic regression predicting `gone`, trained on the March pair and tested once on the June pair, with a host-grouped check inside March and all preparation inside one pipeline. Wrote the model report (`reports/model_prototype.md`): validation scheme, leakage checks and results, scored with and without the 846 late rows. [PR #13](https://github.com/YYHcoding/DS5110-Final-Project-Activity/pull/13), reviewed [PR #12](https://github.com/YYHcoding/DS5110-Final-Project-Activity/pull/12)
+
+
+- Yanhui Yang (Delivery Lead): Reproduced the data and model pipeline from a fresh clone using Python 3.12, verified all 12 raw-file checksums, passed all 13 data validation checks and 7 unit tests, and reproduced the baseline model results. Extended the Makefile with sequential `make all`, `make eda`, and `make model` targets. Developed the exploratory analysis script (`src/eda.py`), five reproducible figures, and the EDA report (`reports/eda.md`) examining snapshot coverage, class imbalance, missingness shift, feature distributions, and cohort differences. Reviewed and approved the model prototype, providing feedback on temporal leakage, evaluation metrics, and interpretation of model scores. Updated the reproducibility instructions and project documentation. Reviewed [PR #13](https://github.com/YYHcoding/DS5110-Final-Project-Activity/pull/13).
 
 ## AI use
 
@@ -64,3 +116,13 @@ For milestone 3 I used Claude to help me draft the initial structure of audit_nu
 
 
 - Yanhui: I used ChatGPT (OpenAI) to help organize and refine the Activity Track research question, clarify the outcome definitions and data limitations, and improve the wording and structure of my project documentation. I also used it to better understand the project requirements and GitHub collaboration workflow. I reviewed and revised the AI-assisted content before submitting my contributions and remain responsible for the final work.
+
+
+For Milestone 3, I used ChatGPT (OpenAI) to assist with
+reviewing the model prototype, drafting the Makefile
+integration, generating the initial EDA script, interpreting
+the resulting statistics, and drafting the EDA report and
+README updates. I executed the data, validation, feature,
+model, and EDA stages locally and checked their outputs.
+I remain responsible for reviewing the implementation,
+verifying the findings, and explaining the submitted work.
