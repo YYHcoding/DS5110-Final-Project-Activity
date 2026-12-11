@@ -37,3 +37,19 @@ audit:
 # Build the modeling table (data/derived/model_table.parquet) from the SQLite database.
 features:
 	$(PYTHON) src/features.py
+
+# Milestone 3: reproducible end-to-end pipeline.
+.PHONY: all model eda
+
+model:
+	$(PYTHON) src/model.py
+
+all:
+	$(MAKE) data
+	$(MAKE) audit
+	$(MAKE) features
+	$(MAKE) eda
+	$(MAKE) model
+
+eda:
+	$(PYTHON) src/eda.py
