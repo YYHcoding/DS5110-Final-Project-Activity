@@ -114,6 +114,8 @@ Contributions — Milestone 3: Prototype review
 
 For milestone 3 I used Claude to help me draft the initial structure of audit_numbers.py just to understand what we would need to include here. I made additions/changes/edits where neccessary and checked everything for understanding and accuracy. I also used Claude to help me draft the intial function structure/skeleton of features.py. Finally, I used Claude to generate an intial version of the missingness.md file/report based on the numbers that we get when audit_numbers.py is run. I double checked all the data/explanations for completeness and accuracy and made additions/edits where neccessary.
 
+For milestone 4 I used Claude to help me draft the final and improved version of model.py based on what we discussed in the prototype review. I made additions/changes/edits where neccessary and checked everything for understanding and accuracy. I also used Claude to generate the intial version of the final report (final_report.md). I checked all the data and explanations for completeness and accuracy and made additions/edits where neccessary.
+
 
 - Yanhui: I used ChatGPT (OpenAI) to help organize and refine the Activity Track research question, clarify the outcome definitions and data limitations, and improve the wording and structure of my project documentation. I also used it to better understand the project requirements and GitHub collaboration workflow. I reviewed and revised the AI-assisted content before submitting my contributions and remain responsible for the final work.
 
