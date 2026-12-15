@@ -1,5 +1,5 @@
 {
-  "commit": "unknown",
+  "commit": "535dcb2f2c13443e067ae242134e9cce5511d080",
   "build": {
     "baseline": {
       "n": 1881,
@@ -66,5 +66,171 @@
   },
   "threshold": 0.668,
   "flag_share": 0.1,
-  "leakage_check_cv_pr_auc_with_doubtful": 0.304
+  "leakage_check_cv_pr_auc_with_doubtful": 0.304,
+  "test": {
+    "baseline": {
+      "all": {
+        "n": 4378,
+        "gone_rate": 0.095,
+        "pr_auc": 0.1,
+        "gain": 0.005,
+        "gain_95": [
+          -0.009,
+          0.023
+        ],
+        "roc_auc": 0.542,
+        "flagged_rate": 0.468,
+        "precision": 0.112,
+        "recall": 0.55,
+        "confusion": {
+          "tp": 230,
+          "fp": 1819,
+          "fn": 188,
+          "tn": 2141
+        }
+      },
+      "on_time": {
+        "n": 3532,
+        "gone_rate": 0.088,
+        "pr_auc": 0.119,
+        "gain": 0.031,
+        "gain_95": [
+          0.008,
+          0.066
+        ],
+        "roc_auc": 0.612,
+        "flagged_rate": 0.385,
+        "precision": 0.124,
+        "recall": 0.538,
+        "confusion": {
+          "tp": 168,
+          "fp": 1192,
+          "fn": 144,
+          "tn": 2028
+        }
+      },
+      "also_in_march": {
+        "n": 1747,
+        "gone_rate": 0.069,
+        "pr_auc": 0.153,
+        "gain": 0.084,
+        "gain_95": [
+          0.035,
+          0.181
+        ],
+        "roc_auc": 0.619,
+        "flagged_rate": 0.099,
+        "precision": 0.168,
+        "recall": 0.242,
+        "confusion": {
+          "tp": 29,
+          "fp": 144,
+          "fn": 91,
+          "tn": 1483
+        }
+      },
+      "new_since_march": {
+        "n": 2631,
+        "gone_rate": 0.113,
+        "pr_auc": 0.096,
+        "gain": -0.017,
+        "gain_95": [
+          -0.031,
+          -0.001
+        ],
+        "roc_auc": 0.437,
+        "flagged_rate": 0.713,
+        "precision": 0.107,
+        "recall": 0.674,
+        "confusion": {
+          "tp": 201,
+          "fp": 1675,
+          "fn": 97,
+          "tn": 658
+        }
+      }
+    },
+    "improved": {
+      "all": {
+        "n": 4378,
+        "gone_rate": 0.095,
+        "pr_auc": 0.116,
+        "gain": 0.02,
+        "gain_95": [
+          0.004,
+          0.047
+        ],
+        "roc_auc": 0.59,
+        "flagged_rate": 0.492,
+        "precision": 0.115,
+        "recall": 0.591,
+        "confusion": {
+          "tp": 247,
+          "fp": 1905,
+          "fn": 171,
+          "tn": 2055
+        }
+      },
+      "on_time": {
+        "n": 3532,
+        "gone_rate": 0.088,
+        "pr_auc": 0.115,
+        "gain": 0.027,
+        "gain_95": [
+          0.006,
+          0.073
+        ],
+        "roc_auc": 0.61,
+        "flagged_rate": 0.41,
+        "precision": 0.116,
+        "recall": 0.538,
+        "confusion": {
+          "tp": 168,
+          "fp": 1279,
+          "fn": 144,
+          "tn": 1941
+        }
+      },
+      "also_in_march": {
+        "n": 1747,
+        "gone_rate": 0.069,
+        "pr_auc": 0.147,
+        "gain": 0.078,
+        "gain_95": [
+          0.034,
+          0.162
+        ],
+        "roc_auc": 0.653,
+        "flagged_rate": 0.061,
+        "precision": 0.198,
+        "recall": 0.175,
+        "confusion": {
+          "tp": 21,
+          "fp": 85,
+          "fn": 99,
+          "tn": 1542
+        }
+      },
+      "new_since_march": {
+        "n": 2631,
+        "gone_rate": 0.113,
+        "pr_auc": 0.114,
+        "gain": 0.0,
+        "gain_95": [
+          -0.016,
+          0.027
+        ],
+        "roc_auc": 0.493,
+        "flagged_rate": 0.778,
+        "precision": 0.11,
+        "recall": 0.758,
+        "confusion": {
+          "tp": 226,
+          "fp": 1820,
+          "fn": 72,
+          "tn": 513
+        }
+      }
+    }
+  }
 }

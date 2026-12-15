@@ -1,0 +1,26 @@
+Build (2026-03-28): 1,881 listings, 7.1% gone
+
+Improved model, build CV PR-AUC by C: {0.01: 0.307, 0.1: 0.303, 1.0: 0.284} -> C = 0.01
+Threshold (flag riskiest 10% of build listings): 0.668
+
+Build pair, host-grouped 5-fold CV (random guess = 0.071):
+  Baseline  CV PR-AUC 0.285 (folds 0.157-0.408) | out-of-fold gain 0.203 [0.104, 0.32] | ROC-AUC 0.76 | precision 0.207 recall 0.373 flagged 0.128
+  Improved  CV PR-AUC 0.307 (folds 0.188-0.377) | out-of-fold gain 0.222 [0.128, 0.341] | ROC-AUC 0.775 | precision 0.259 recall 0.366 flagged 0.1
+  Leakage check: improved + doubtful columns, CV PR-AUC 0.304
+Saved reports/figures/final_build_curves.png
+Saved reports/figures/final_build_confusion.png
+
+Test pair (June to September), locked models:
+                             n gone_rate pr_auc   gain           gain_95 roc_auc flagged_rate precision recall
+baseline all              4378     0.095    0.1  0.005   [-0.009, 0.023]   0.542        0.468     0.112   0.55
+         on_time          3532     0.088  0.119  0.031    [0.008, 0.066]   0.612        0.385     0.124  0.538
+         also_in_march    1747     0.069  0.153  0.084    [0.035, 0.181]   0.619        0.099     0.168  0.242
+         new_since_march  2631     0.113  0.096 -0.017  [-0.031, -0.001]   0.437        0.713     0.107  0.674
+improved all              4378     0.095  0.116   0.02    [0.004, 0.047]    0.59        0.492     0.115  0.591
+         on_time          3532     0.088  0.115  0.027    [0.006, 0.073]    0.61         0.41     0.116  0.538
+         also_in_march    1747     0.069  0.147  0.078    [0.034, 0.162]   0.653        0.061     0.198  0.175
+         new_since_march  2631     0.113  0.114    0.0   [-0.016, 0.027]   0.493        0.778      0.11  0.758
+Saved reports/figures/final_test_curves.png
+Saved reports/figures/final_test_confusion.png
+
+Wrote results/metrics.json
