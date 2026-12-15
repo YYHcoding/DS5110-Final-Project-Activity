@@ -140,7 +140,7 @@ than in March, which means that the model flags most of them in an incorrect man
 ## 7. Contributions and AI use
 
 **Christoph:** Delivery lead for the proposal and audit: repository skeleton, make data with checksums, and tests in make audit (#5, #11). Data lead for the prototype: added the
-March snapshot, built the modelling table with the snapshot cutoff, and wrote the missingness analysis (#12, #15). Model lead for the final milestone: improved model, threshold, locked September test, and report sections 3–6 (#XX). AI use: Claude helped draft code, report text and checks. I checked the outputs by rerunning the pipeline in the pinned environment, confirming that the baseline reproduced the prototype numbers, and checking every number in the report against results/metrics.json.
+March snapshot, built the modelling table with the snapshot cutoff, and wrote the missingness analysis (#12, #15). Model lead for the final milestone: improved model, threshold, locked September test, and report sections 3–6 (#17). AI use: Claude helped draft code, report text and checks. I checked the outputs by rerunning the pipeline in the pinned environment, confirming that the baseline reproduced the prototype numbers, and checking every number in the report against results/metrics.json.
 
 > TODO (each student): one short paragraph each with pull-request links; AI tools used and how
 > outputs were checked.
