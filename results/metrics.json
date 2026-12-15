@@ -1,0 +1,70 @@
+{
+  "commit": "unknown",
+  "build": {
+    "baseline": {
+      "n": 1881,
+      "gone_rate": 0.071,
+      "pr_auc": 0.274,
+      "gain": 0.203,
+      "gain_95": [
+        0.104,
+        0.32
+      ],
+      "roc_auc": 0.76,
+      "flagged_rate": 0.128,
+      "precision": 0.207,
+      "recall": 0.373,
+      "confusion": {
+        "tp": 50,
+        "fp": 191,
+        "fn": 84,
+        "tn": 1556
+      },
+      "cv_pr_auc_folds": [
+        0.308,
+        0.408,
+        0.157,
+        0.179,
+        0.373
+      ],
+      "cv_pr_auc_mean": 0.285
+    },
+    "improved": {
+      "n": 1881,
+      "gone_rate": 0.071,
+      "pr_auc": 0.293,
+      "gain": 0.222,
+      "gain_95": [
+        0.128,
+        0.341
+      ],
+      "roc_auc": 0.775,
+      "flagged_rate": 0.1,
+      "precision": 0.259,
+      "recall": 0.366,
+      "confusion": {
+        "tp": 49,
+        "fp": 140,
+        "fn": 85,
+        "tn": 1607
+      },
+      "cv_pr_auc_folds": [
+        0.325,
+        0.377,
+        0.188,
+        0.278,
+        0.366
+      ],
+      "cv_pr_auc_mean": 0.307
+    }
+  },
+  "improved_C": 0.01,
+  "C_grid_cv_pr_auc": {
+    "0.01": 0.307,
+    "0.1": 0.303,
+    "1.0": 0.284
+  },
+  "threshold": 0.668,
+  "flag_share": 0.1,
+  "leakage_check_cv_pr_auc_with_doubtful": 0.304
+}
