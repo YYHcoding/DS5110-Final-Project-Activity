@@ -175,3 +175,76 @@ From the repository root, after generating the modeling table:
 
 The script generates five figures in `reports/figures/`
 and prints the descriptive statistics used in this report.
+
+## 8. Final data validation and additional EDA
+
+### Independent outcome validation
+
+The gone labels were independently reconstructed using
+listing-ID membership in the subsequent snapshot.
+
+| Snapshot pair | Listings | Gone | Label mismatches |
+|---|---:|---:|---:|
+| March to June | 1881 | 134 | 0 |
+| June to September | 4378 | 418 | 0 |
+
+All 6,259 modeling rows agree with the independently
+constructed outcome. This validates the implementation
+of the snapshot-based disappearance label, not permanent
+listing closure.
+
+### Review history and disappearance
+
+![Review history and disappearance](figures/eda_review_disappearance.png)
+
+| Historical reviews | March gone rate | June gone rate |
+|---|---:|---:|
+| 0 | 27.97% | 13.92% |
+| 1-5 | 16.76% | 14.44% |
+| 6-20 | 8.59% | 10.28% |
+| 21-50 | 5.65% | 7.33% |
+| 51+ | 2.93% | 4.03% |
+
+Listings with longer review histories generally have lower
+disappearance rates. However, the disappearance rate among
+zero-review listings falls from 27.97% in the build pair
+to 13.92% in the test pair.
+
+This suggests that both feature distributions and the
+relationship between review history and disappearance
+may differ across snapshot pairs. These descriptive
+comparisons do not establish conditional distribution
+shift or causality.
+
+### Coverage and scrape timing
+
+| March membership | Late scrape | Listings | Gone rate | Median reviews |
+|---|---|---:|---:|---:|
+| Observed | No | 1713 | 6.36% | 67 |
+| Not observed | No | 1819 | 11.16% | 3 |
+| Observed | Yes | 34 | 32.35% | 29 |
+| Not observed | Yes | 812 | 11.70% | 3 |
+
+After excluding the 846 late-scraped June listings,
+listings not observed in March still have approximately
+1.75 times the disappearance rate of previously observed
+listings.
+
+The coverage difference therefore persists after excluding
+the flagged late-scrape records. However, the observed
+late-scrape subgroup contains only 34 listings, and the
+on-time group still includes June 16 observations.
+
+### Reproducibility and interpretation
+
+Run:
+
+    python src/final_data_checks.py
+
+The script independently validates outcome labels,
+reproduces the additional descriptive statistics,
+and generates the review-history figure.
+
+These analyses are retrospective diagnostics.
+They do not change the locked model, hyperparameters,
+classification threshold, or September predictions.
