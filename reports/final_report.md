@@ -158,8 +158,8 @@ March snapshot, built the modelling table with the snapshot cutoff, and wrote th
 **Niranjan:** Data lead for the proposal and audit: data card, SQLite schema, load script, validation
 checks and quality report (#1, #8, #10). Model lead for the prototype: baseline logistic regression and
 model report (#13). Delivery lead for the final milestone: website, `make site`, `make report`, report
-section 1 and the README (PR link to add). Reviewed #4, #5, #7, #9, #11, #12 and #14. AI use: Claude
-helped draft the code, the website text and my report sections. To check the work, I had Claude rebuild
+section 1 and the README (#18). Reviewed #4, #5, #7, #9, #11, #12 and #14. AI use: Claude
+supported drafting the code, the website text and my report sections. To check the work, I had Claude rebuild
 the pipeline from the raw files with the pinned versions. It gave the same `results/metrics.json`, and
 the website takes its numbers from that file.
 
