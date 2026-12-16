@@ -4,7 +4,16 @@ DS 5110, Fall 2026, Team 3 (Activity track): Chris Dittrich, Niranjan Sawarkar, 
 
 ## 1. Motivation
 
-> TODO (delivery lead): one paragraph with question, population and outcome; any change from the proposal.
+A platform wants to know which listings will disappear before the next quarter, so that someone can
+follow up with those hosts first. We ask: **which Boston Airbnb listings seen in one Inside Airbnb
+snapshot are gone from the next one?** The population is the publicly visible Boston listings in a
+snapshot, not all short-term rentals in the city. The outcome `gone` is 1 if a listing's ID is
+missing from the next snapshot. It does not prove that the listing closed.
+
+Two things changed from the proposal. The proposal used June and September only; we added the March
+2026 snapshot, so the model trains on March to June and is tested on June to September. The proposal
+also mentioned dormant listings; we predict only `gone`, because just 0.2% of March listings were
+dormant by June (8.5% of June listings by September), too few to learn from.
 
 ## 2. Data
 
@@ -145,6 +154,14 @@ still needs to be checked with EDA (section 2).
 
 **Christoph:** Delivery lead for the proposal and audit: repository skeleton, make data with checksums, and tests in make audit (#5, #11). Data lead for the prototype: added the
 March snapshot, built the modelling table with the snapshot cutoff, and wrote the missingness analysis (#12, #15). Model lead for the final milestone: improved model, threshold, locked September test, and report sections 3–6 (#16). AI use: Claude helped draft code, report text and checks. I checked the outputs by rerunning the pipeline in the pinned environment, confirming that the baseline reproduced the prototype numbers, and checking every number in the report against results/metrics.json.
+
+**Niranjan:** Data lead for the proposal and audit: data card, SQLite schema, load script, validation
+checks and quality report (#1, #8, #10). Model lead for the prototype: baseline logistic regression and
+model report (#13). Delivery lead for the final milestone: website, `make site`, `make report`, report
+section 1 and the README (PR link to add). Reviewed #4, #5, #7, #9, #11, #12 and #14. AI use: Claude
+helped draft the code, the website text and my report sections. To check the work, I had Claude rebuild
+the pipeline from the raw files with the pinned versions. It gave the same `results/metrics.json`, and
+the website takes its numbers from that file.
 
 > TODO (each student): one short paragraph each with pull-request links; AI tools used and how
 > outputs were checked.

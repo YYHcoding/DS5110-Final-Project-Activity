@@ -5,3 +5,5 @@ duckdb==2.0.1
 scikit-learn==1.9.1
 matplotlib==3.11.2
 pytest==9.2.0
+fpdf2==2.9.0
+Markdown==3.11.4

@@ -38,8 +38,8 @@ audit:
 features:
 	$(PYTHON) src/features.py
 
-# Milestone 3: reproducible end-to-end pipeline.
-.PHONY: all model eda
+# The whole project, from the raw files to the website and the report.
+.PHONY: all model eda site report
 
 model:
 	$(PYTHON) src/model.py
@@ -50,6 +50,16 @@ all:
 	$(MAKE) features
 	$(MAKE) eda
 	$(MAKE) model
+	$(MAKE) site
+	$(MAKE) report
 
 eda:
 	$(PYTHON) src/eda.py
+
+# Website in docs/ (GitHub Pages), filled in from results/metrics.json.
+site:
+	$(PYTHON) src/build_site.py
+
+# PDF version of reports/final_report.md.
+report:
+	$(PYTHON) src/build_report.py
