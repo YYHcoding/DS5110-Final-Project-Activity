@@ -27,7 +27,8 @@ bedrooms and beds (coded differently in March) are left out.
 
 **Validation.** We train on March to June and test once on June to September, as the model would
 be used. Inside the build pair, 5-fold cross-validation keeps each host's listings in one fold,
-because hosts often remove all their listings at once. Models are compared by PR-AUC.
+because hosts often remove all their listings at once. Models are compared by PR-AUC, computed as
+average precision (`average_precision_score`).
 
 **Leakage.** A feature is used only if it is known on the snapshot date of its row.
 
@@ -41,8 +42,8 @@ because hosts often remove all their listings at once. Models are compared by PR
 | Licence flag | Yes, but almost constant in March | Leakage check only |
 | Price | Empty in March | No |
 
-846 June rows were scraped on July 6; they only affect the test pair, so we also report results
-without them.
+846 June rows were scraped on July 6, so their listing, host and calendar features may reflect
+information after June 15. They only affect the test pair, so we also report results without them.
 
 ## 4. Results
 
@@ -66,6 +67,9 @@ alarms.
 Gain is out-of-fold PR-AUC minus the share gone. The interval comes from 1,000 bootstrap
 resamples of hosts, not listings, because a host's listings leave together.
 
+`C` was chosen on the same build folds that give the CV scores above, so the improved model's
+build score (0.307) is slightly optimistic.
+
 - The improved model is slightly better, so it is kept. The intervals overlap; this is a small
   gain, not a clear win.
 - `C = 0.01` was best (CV 0.307, 0.303, 0.284 for 0.01, 0.1, 1). It is the edge of the grid; we
@@ -85,14 +89,15 @@ resamples of hosts, not listings, because a host's listings leave together.
 The locked models were run once on the test pair (June features, September labels) from commit
 `535dcb2f2c13443e067ae242134e9cce5511d080` (`git rev-parse HEAD`). No bug was found, so there is
 one result. The baseline was already scored on this pair at the prototype stage; its numbers
-here are the same, and no choice in this report used them.
+here are the same, and no choice in this report used them. After the run, `src/model.py` changed only so that
+`--build-only` writes to `results/metrics_build_only.json` and cannot overwrite the test metrics.
 
 | Test rows | Listings | Gone | Gain, baseline (95%) | Gain, improved (95%) | Flagged, improved |
 |---|---|---|---|---|---|
 | All June | 4,378 | 9.5% | 0.005 (−0.009 to 0.023) | 0.020 (0.004 to 0.047) | 49.2% |
 | Scraped on time | 3,532 | 8.8% | 0.031 (0.008 to 0.066) | 0.027 (0.006 to 0.073) | 41.0% |
 | Also in March | 1,747 | 6.9% | 0.084 (0.035 to 0.181) | 0.078 (0.034 to 0.162) | 6.1% |
-| New since March | 2,631 | 11.3% | −0.017 (−0.031 to −0.001) | 0.000 (−0.016 to 0.027) | 77.8% |
+| Not observed in March | 2,631 | 11.3% | −0.017 (−0.031 to −0.001) | 0.000 (−0.016 to 0.027) | 77.8% |
 
 On all June listings the improved model has PR-AUC 0.116 (random 0.095) and ROC-AUC 0.59; at the
 threshold it flags 2,152 listings, of which 247 left (precision 0.12, recall 0.59).
@@ -109,28 +114,27 @@ threshold it flags 2,152 listings, of which 247 left (precision 0.12, recall 0.5
 
 - The improved model beats a random guess on all June listings, but barely: gain 0.020 against
   0.222 on the build pair.
-- The improvement over the baseline does not hold in every group. It comes from new listings
-  (−0.017 to 0.000); on on-time and also-in-March listings the two models are about the same.
+- The improvement over the baseline does not hold in every group. It comes from listings not
+  observed in March (−0.017 to 0.000); on on-time and also-in-March listings the two models are about the same.
 - The model still works on listings like the ones it learned from: also-in-March gain 0.078,
   and the threshold flags 6.1% of them, close to the planned 10%.
-- It does not work on new listings: gain 0.000, and 78% of them are flagged.
+- It does not work on listings not observed in March: gain 0.000, and 78% of them are flagged.
 
-The most likely reason is a change in the population. March was a partial scrape of 1,881 mostly
-established listings. June has 2,631 listings that were not in March, and there are many with few or no
-reviews. In March, the few listings with a small review history left often, so the model treats
-few reviews as high risk. In June there are many more listings like this, and they leave less often
-than in March, which means that the model flags most of them in an incorrect manner.
+A possible reason is a change in the population. March was a partial scrape of 1,881 listings,
+and 2,631 June listings were not observed in March. If those listings differ from the March ones,
+for example in review history, a model learned on March would rank them poorly. This explanation
+still needs to be checked with EDA (section 2).
 
 ## 6. Limits and failure modes
 
-- **Where it fails: new listings.** Listings that appeared after March get high risk scores and
-  no useful ranking. A user should not apply this model to listings with little history.
+- **Where it fails: listings not observed in March.** They get high risk scores and no useful
+  ranking. A user should not apply this model to listings with little history.
 - **The threshold does not transfer.** It was set to flag 10% on March but flags 49% of June.
-  Fixing it would need build data with the same mix of new and old listings.
+  Fixing it would need build data with the same mix of listings as the test data.
 - **Few exits to learn from.** 134 exits from 70 hosts; fold scores range from 0.19 to 0.38.
 - **"Gone" is not "closed".** A missing ID can mean a removed, paused, hidden or relisted
   listing, or one the scrape missed.
-- **Late-scraped rows.** 846 June rows describe July 6. Without them the gain is similar
+- **Late-scraped rows.** 846 June rows may describe July 6, not June 15. Without them the gain is similar
   (0.027), so they do not explain the drop.
 - **No causal claims.** Features like few reviews or high availability go with leaving; this
   observational data cannot say they cause it.
@@ -140,7 +144,7 @@ than in March, which means that the model flags most of them in an incorrect man
 ## 7. Contributions and AI use
 
 **Christoph:** Delivery lead for the proposal and audit: repository skeleton, make data with checksums, and tests in make audit (#5, #11). Data lead for the prototype: added the
-March snapshot, built the modelling table with the snapshot cutoff, and wrote the missingness analysis (#12, #15). Model lead for the final milestone: improved model, threshold, locked September test, and report sections 3–6 (#17). AI use: Claude helped draft code, report text and checks. I checked the outputs by rerunning the pipeline in the pinned environment, confirming that the baseline reproduced the prototype numbers, and checking every number in the report against results/metrics.json.
+March snapshot, built the modelling table with the snapshot cutoff, and wrote the missingness analysis (#12, #15). Model lead for the final milestone: improved model, threshold, locked September test, and report sections 3–6 (#16). AI use: Claude helped draft code, report text and checks. I checked the outputs by rerunning the pipeline in the pinned environment, confirming that the baseline reproduced the prototype numbers, and checking every number in the report against results/metrics.json.
 
 > TODO (each student): one short paragraph each with pull-request links; AI tools used and how
 > outputs were checked.

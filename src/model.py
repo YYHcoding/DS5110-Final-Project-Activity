@@ -5,7 +5,7 @@ Trains on the build pair (March features, labelled from June) and evaluates once
 
 Usage:
     python src/model.py               # build evaluation, then the locked test evaluation
-    python src/model.py --build-only  # build evaluation only (used while developing)
+    python src/model.py --build-only  # build evaluation only, written to results/metrics_build_only.json
 """
 
 import json
@@ -274,9 +274,10 @@ def main():
         plot_confusion({k: v["all"] for k, v in metrics["test"].items()},
                        "Test pair, all June listings, at the threshold", "final_test_confusion.png")
 
-    METRICS.parent.mkdir(parents=True, exist_ok=True)
-    METRICS.write_text(json.dumps(metrics, indent=2))
-    print(f"\nWrote {METRICS}" + (" (build only)" if build_only else ""))
+    out = METRICS.with_name("metrics_build_only.json") if build_only else METRICS  # never overwrite the test run
+    out.parent.mkdir(parents=True, exist_ok=True)
+    out.write_text(json.dumps(metrics, indent=2))
+    print(f"\nWrote {out}")
 
 
 if __name__ == "__main__":
