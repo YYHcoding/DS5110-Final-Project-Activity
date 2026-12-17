@@ -173,7 +173,7 @@ From the repository root, after generating the modeling table:
 
     python src/eda.py
 
-The script generates five figures in `reports/figures/`
+The script generates six figures in `reports/figures/`
 and prints the descriptive statistics used in this report.
 
 ## 8. Final data validation and additional EDA
@@ -197,13 +197,20 @@ listing closure.
 
 ![Review history and disappearance](figures/eda_review_disappearance.png)
 
-| Historical reviews | March gone rate | June gone rate |
-|---|---:|---:|
-| 0 | 27.97% | 13.92% |
-| 1-5 | 16.76% | 14.44% |
-| 6-20 | 8.59% | 10.28% |
-| 21-50 | 5.65% | 7.33% |
-| 51+ | 2.93% | 4.03% |
+| Historical reviews | March N | March gone rate | June N | June gone rate |
+|---|---:|---:|---:|---:|
+| 0 | 118 | 27.97% | 905 | 13.92% |
+| 1-5 | 179 | 16.76% | 831 | 14.44% |
+| 6-20 | 256 | 8.59% | 710 | 10.28% |
+| 21-50 | 372 | 5.65% | 641 | 7.33% |
+| 51+ | 956 | 2.93% | 1291 | 4.03% |
+| Total | 1881 | 7.12% | 4378 | 9.55% |
+
+The share of listings with no historical reviews
+increased from 118 of 1881 (6.27%) in March to
+905 of 4378 (20.67%) in June. This demonstrates
+a change in the composition of the observed
+listing populations.
 
 Listings with longer review histories generally have lower
 disappearance rates. However, the disappearance rate among
