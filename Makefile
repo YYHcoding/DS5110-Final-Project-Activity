@@ -53,3 +53,4 @@ all:
 
 eda:
 	$(PYTHON) src/eda.py
+	$(PYTHON) src/final_data_checks.py
