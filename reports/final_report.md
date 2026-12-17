@@ -8,9 +8,63 @@ DS 5110, Fall 2026, Team 3 (Activity track): Chris Dittrich, Niranjan Sawarkar, 
 
 ## 2. Data
 
-> TODO (data lead): snapshots and roles, source and CC BY 4.0 license, key audit problems and how we
-> handled them (link `reports/data_quality.md`, `reports/missingness.md`), and at least two
-> specific limits. Include why March has no price (the March scrape skipped the price-quote step).
+We use three publicly available Boston Airbnb snapshots
+from Inside Airbnb (CC BY 4.0), dated March 28, June 15,
+and September 19, 2026, containing 1,881, 4,378, and
+4,368 listings, respectively. The March-to-June pair
+is used for model development, while the June-to-September
+pair is used for temporal evaluation.
+
+The primary outcome is whether a listing ID is absent
+from the subsequent snapshot. Independent ID-membership
+validation confirmed all 6,259 outcome labels with zero
+mismatches. Disappearance rates are 7.12% in the build
+pair and 9.55% in the test pair.
+
+The data pipeline validates keys, removes orphan records,
+standardizes data types, and constructs listing, host,
+calendar, and historical review features. In June,
+493 review records and 13,140 calendar records without
+matching listings were excluded. Historical reviews
+are restricted to the nominal snapshot date. Missing
+numeric model inputs are handled through median
+imputation and missingness indicators fitted within
+the training pipeline. Price is entirely missing in
+March, while bedrooms and beds are recorded inconsistently
+across snapshots; these features are excluded.
+
+Two major data limitations affect temporal generalization:
+
+- **Coverage bias:** March is a partial scrape that
+  disproportionately represents established listings.
+  Of the June listings, 60.1% were not observed in March.
+  These should not necessarily be interpreted as newly
+  created listings.
+
+- **Temporal leakage risk:** 846 June listings were
+  scraped on July 6. Their listing, host, and calendar
+  features may contain information unavailable on June 15.
+  The on-time subset also includes June 16 observations.
+
+Additional EDA identifies changes in review history.
+The proportion of listings with no historical reviews
+increased from 118 of 1,881 (6.27%) in March to
+905 of 4,378 (20.67%) in June. Within this group,
+the disappearance rate decreased from 27.97% to 13.92%.
+
+After excluding flagged late-scrape records, listings
+not observed in March still have a higher disappearance
+rate than previously observed listings (11.16% versus
+6.36%). These descriptive findings suggest limited
+training representativeness and possible changes in
+predictor-outcome relationships, but do not establish
+causality.
+
+Absence from a subsequent snapshot does not establish
+permanent business closure. Further details are available
+in the [data-quality report](data_quality.md),
+[missingness report](missingness.md), and
+[EDA report](eda.md).
 
 ## 3. Methods
 
@@ -120,10 +174,18 @@ threshold it flags 2,152 listings, of which 247 left (precision 0.12, recall 0.5
   and the threshold flags 6.1% of them, close to the planned 10%.
 - It does not work on listings not observed in March: gain 0.000, and 78% of them are flagged.
 
-A possible reason is a change in the population. March was a partial scrape of 1,881 listings,
-and 2,631 June listings were not observed in March. If those listings differ from the March ones,
-for example in review history, a model learned on March would rank them poorly. This explanation
-still needs to be checked with EDA (section 2).
+Additional EDA in Section 2 supports the hypothesis
+that differences in population composition and review
+history may contribute to limited temporal generalization.
+Zero-review listings increased from 6.27% to 20.67%
+of the observed population, while their disappearance
+rate decreased from 27.97% to 13.92%. Differences between
+previously observed and unobserved listings also persist
+after excluding flagged late-scrape records. These
+findings are consistent with distribution shift, but
+do not establish the cause of the model's performance
+decline. They are retrospective diagnostics and were
+not used to retune the locked model.
 
 ## 6. Limits and failure modes
 
@@ -145,6 +207,24 @@ still needs to be checked with EDA (section 2).
 
 **Christoph:** Delivery lead for the proposal and audit: repository skeleton, make data with checksums, and tests in make audit (#5, #11). Data lead for the prototype: added the
 March snapshot, built the modelling table with the snapshot cutoff, and wrote the missingness analysis (#12, #15). Model lead for the final milestone: improved model, threshold, locked September test, and report sections 3–6 (#16). AI use: Claude helped draft code, report text and checks. I checked the outputs by rerunning the pipeline in the pinned environment, confirming that the baseline reproduced the prototype numbers, and checking every number in the report against results/metrics.json.
+
+**Yanhui Yang:** Delivery lead for Milestone 3:
+integrated the reproducible pipeline and exploratory
+analysis ([PR #14](https://github.com/YYHcoding/DS5110-Final-Project-Activity/pull/14)).
+Data lead for Milestone 4: reviewed the final model,
+feature construction, evaluation metrics, and leakage
+risks ([PR #16](https://github.com/YYHcoding/DS5110-Final-Project-Activity/pull/16));
+independently validated all 6,259 disappearance labels,
+extended EDA, generated an additional visualization,
+updated the data-quality documentation, and integrated
+the final checks into the reproducible pipeline
+([PR #17](https://github.com/YYHcoding/DS5110-Final-Project-Activity/pull/17)).
+I also completed Section 2 and updated the interpretation
+in Section 5. AI use: ChatGPT assisted with code drafting,
+methodological review, statistical interpretation,
+and documentation. I executed the scripts locally
+and verified the reported statistics against the
+modeling table and SQLite database.
 
 > TODO (each student): one short paragraph each with pull-request links; AI tools used and how
 > outputs were checked.
