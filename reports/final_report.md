@@ -163,7 +163,7 @@ here are the same, and no choice in this report used them. After the run, `src/m
 | Not observed in March | 2,631 | 11.3% | −0.017 (−0.031 to −0.001) | 0.000 (−0.016 to 0.027) | 77.8% |
 
 On all June listings the improved model has PR-AUC 0.116 (random 0.095) and ROC-AUC 0.59; at the
-threshold it flags 2,152 listings, of which 247 left (precision 0.12, recall 0.59).
+threshold it flags 2,152 listings, of which 247 left (precision 0.11, recall 0.59).
 
 ![Test pair: precision-recall and ROC curves](figures/final_test_curves.png)
 

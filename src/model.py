@@ -186,13 +186,14 @@ def plot_confusion(results, title, name):
     fig, axes = plt.subplots(1, len(results), figsize=(4.2 * len(results), 3.8))
     for ax, (label, r) in zip(np.atleast_1d(axes), results.items()):
         c = r["confusion"]
+        precision, recall = c["tp"] / (c["tp"] + c["fp"]), c["tp"] / (c["tp"] + c["fn"])  # from counts, not rounded values
         cells = np.array([[c["tn"], c["fp"]], [c["fn"], c["tp"]]])
         ax.imshow(cells, cmap="Blues")
         for (i, j), v in np.ndenumerate(cells):
             ax.text(j, i, f"{v:,}", ha="center", va="center", fontsize=13,
                     color="white" if v > cells.max() / 2 else "black")
         ax.set(xticks=[0, 1], yticks=[0, 1], xticklabels=["Not flagged", "Flagged"],
-               yticklabels=["Stayed", "Gone"], title=f"{label.capitalize()}: precision {r['precision']:.2f}, recall {r['recall']:.2f}")
+               yticklabels=["Stayed", "Gone"], title=f"{label.capitalize()}: precision {precision:.2f}, recall {recall:.2f}")
         ax.title.set_fontsize(9)
     fig.suptitle(title)
     save(fig, name)
