@@ -24,6 +24,8 @@ def to_html(text):
     # Formatting tags inside table cells are not supported, so keep only the text.
     html = re.sub(r"<(td|th)([^>]*)>(.*?)</\1>",
                   lambda m: f'<{m[1]} align="left">{re.sub("<[^>]+>", "", m[3])}</{m[1]}>', html)
+    # A paragraph inside a list item loses its bullet, so keep only the item's text.
+    html = re.sub(r"<li>\s*<p>(.*?)</p>\s*</li>", r"<li>\1</li>", html, flags=re.DOTALL)
     # Italic captions make the next table italic too, so captions are plain text.
     return html.replace("<em>", "").replace("</em>", "")
 

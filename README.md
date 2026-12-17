@@ -44,6 +44,8 @@ The pipeline stops if a stage fails.
 
 Website: https://yyhcoding.github.io/DS5110-Final-Project-Activity/
 
+Full report: [reports/final_report.pdf](reports/final_report.pdf)
+
 The improved model is only slightly better than a random guess on all 4,378 June listings:
 average precision 0.116 against 0.095, a gain of 0.020 (95% interval 0.004 to 0.047).
 
@@ -132,7 +134,9 @@ Roles — Milestone 4: Final
 
 Contributions — Milestone 4: Final
 
-- Niranjan (Delivery Lead): Built the website (`src/build_site.py`, `docs/`) and the PDF report (`src/build_report.py`), added `make site` and `make report` to `make all`, wrote section 1 of the final report and updated this README. ([PR #18](https://github.com/YYHcoding/DS5110-Final-Project-Activity/pull/18))
+- Niranjan (Delivery Lead): Built the website (`src/build_site.py`, `docs/`) and the PDF report (`src/build_report.py`), added `make site` and `make report` to `make all`, wrote section 1 of the final report and updated this README ([PR #18](https://github.com/YYHcoding/DS5110-Final-Project-Activity/pull/18)). Reviewed [PR #17](https://github.com/YYHcoding/DS5110-Final-Project-Activity/pull/17) and [PR #19](https://github.com/YYHcoding/DS5110-Final-Project-Activity/pull/19).
+- Yanhui Yang (Data Lead): Validated all 6,259 disappearance labels, extended the EDA with review history and scrape timing (`src/final_data_checks.py`), updated the data quality report and added the checks to `make eda` ([PR #17](https://github.com/YYHcoding/DS5110-Final-Project-Activity/pull/17)). Wrote section 2 of the final report and updated the interpretation in section 5 ([PR #19](https://github.com/YYHcoding/DS5110-Final-Project-Activity/pull/19)). Reviewed [PR #16](https://github.com/YYHcoding/DS5110-Final-Project-Activity/pull/16) and [PR #18](https://github.com/YYHcoding/DS5110-Final-Project-Activity/pull/18).
+- Christoph Dittrich (Model Lead): Built the improved model, set the threshold, ran the locked September test and wrote sections 3 to 6 of the final report ([PR #16](https://github.com/YYHcoding/DS5110-Final-Project-Activity/pull/16)).
 
 ## AI use
 
@@ -155,3 +159,7 @@ README updates. I executed the data, validation, feature,
 model, and EDA stages locally and checked their outputs.
 I remain responsible for reviewing the implementation,
 verifying the findings, and explaining the submitted work.
+
+For Milestone 4, ChatGPT assisted with code drafting, methodological review, statistical
+interpretation, and documentation. I executed the scripts locally and verified the reported
+statistics against the modeling table and SQLite database.

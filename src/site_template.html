@@ -38,10 +38,11 @@
 
   <h2>Where it fails</h2>
   <p><strong>For listings we had not seen in March, a flag tells you nothing.</strong>
-  The model flagged $unseen_flagged_rate of them, and those left no more often than the rest.
-  The model learned from March, when most listings had a long review history. About half
-  of the listings we first saw in June had two reviews or fewer, and the model treats most of those
-  as risky, even though most of them stay.</p>
+  The model flagged $unseen_flagged_rate of them, and those left no more often than the rest.</p>
+  <p>One possible reason is that June looked different from March. In March, 6.3% of listings
+  had no reviews, and 28.0% of those left. In June, 20.7% had no reviews, and only 13.9% of those
+  left. So what the model learned about listings without reviews was less true in June. This fits
+  the result, but it does not prove the cause.</p>
 
   <h2>How to read this</h2>
   <ul>
@@ -49,6 +50,9 @@
     snapshot. The host may have paused it, hidden it or listed it again.</li>
     <li><strong>The flags miss many leavers.</strong> Even among listings seen in March, they
     caught $seen_found of the $seen_leavers that left.</li>
+    <li><strong>Some of the June data is late.</strong> $n_late of the $n_all June listings were
+    collected on July 6, so they may include information from after June 15. Leaving them out
+    gives a similar overall result.</li>
     <li><strong>This is not about causes.</strong> We can say which listings tend to leave,
     not why.</li>
     <li><strong>It covers public listings only.</strong> We cannot see rentals that Airbnb
@@ -58,7 +62,8 @@
   <footer>
     <p>We trained on listings from March 2026, labelled by who was still there in June. We then
     tested once on June listings, labelled in September.
-    <a href="https://github.com/YYHcoding/DS5110-Final-Project-Activity">Code and full report</a>.</p>
+    <a href="https://github.com/YYHcoding/DS5110-Final-Project-Activity/blob/main/reports/final_report.pdf">Full report (PDF)</a>,
+    <a href="https://github.com/YYHcoding/DS5110-Final-Project-Activity">code</a>.</p>
     <p>Data: <a href="https://insideairbnb.com/get-the-data/">Inside Airbnb</a>, Boston,
     <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>.
     DS 5110, Northeastern University, Fall 2026, Team 3: Chris Dittrich, Niranjan Sawarkar,

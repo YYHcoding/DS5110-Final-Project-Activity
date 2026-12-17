@@ -1,7 +1,8 @@
 """Build the project website in docs/ from results/metrics.json.
 
 The page text is in src/site_template.html. Every $name in it is filled in here, so the
-numbers on the site always match the model results.
+model numbers on the site always match the results. The review history percentages are typed
+into the template; they come from reports/eda.md (section 8).
 
 Usage:
     python src/build_site.py
@@ -59,6 +60,7 @@ def main():
 
     numbers = {
         "n_all": f"{test['all']['n']:,}",
+        "n_late": test["all"]["n"] - test["on_time"]["n"],  # June listings collected on July 6
         "gone_all": f"{test['all']['gone_rate']:.0%}",
         "seen_gone": f"{seen['gone_rate']:.0%}",
         "seen_flagged": f"{seen['precision']:.0%}",
