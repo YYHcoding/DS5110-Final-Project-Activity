@@ -242,3 +242,36 @@ June -> September to test. Numbers from `python src/audit_numbers.py`.
   September. The `dormant` rule hardly fires in March -> June (0.2% against 8.5%), so
   `gone` stays the primary outcome.
 
+
+## 11. Final independent data validation
+
+The final data checks independently reconstruct the gone
+outcome using listing-ID membership in the next snapshot.
+
+| Snapshot pair | Listings | Gone | Label mismatches |
+|---|---:|---:|---:|
+| March to June | 1881 | 134 | 0 |
+| June to September | 4378 | 418 | 0 |
+
+All 6,259 modeling rows match the independently
+reconstructed outcome. Listing IDs are unique within
+each modeling snapshot, and modeling coverage matches
+the corresponding SQLite listing table.
+
+The calendar features use the first 90 calendar records
+within each listing and snapshot. These records represent
+availability observed at scrape time, rather than realized
+future bookings. However, late-scraped June records may
+contain information unavailable on June 15. Excluding
+flagged late records does not eliminate the one-day
+timing difference for June 16 observations.
+
+Additional review-history and cohort analyses are
+documented in reports/eda.md.
+
+Reproduce the final checks with:
+
+    make eda
+
+These retrospective checks do not modify the locked model
+or its September evaluation results.
