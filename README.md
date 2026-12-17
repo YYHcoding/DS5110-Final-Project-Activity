@@ -13,7 +13,7 @@ Our project aims to predict which publicly observed Airbnb listings in Boston wi
 
 ## How to run
 
-The Milestone 3 pipeline was tested using Python 3.12
+The pipeline was tested using Python 3.12
 on macOS (Apple Silicon). Requires Python, make, curl,
 and either sha256sum or shasum.
 
@@ -32,11 +32,28 @@ The complete pipeline runs the following stages sequentially:
 | `make audit` | Build SQLite, validate data, and run unit tests |
 | `make features` | Generate the modeling table |
 | `make eda` | Generate exploratory figures and statistics |
-| `make model` | Train and evaluate the baseline model |
+| `make model` | Train the baseline and improved models, test them on June to September, write `results/metrics.json` |
+| `make site` | Build the website in `docs/` from `results/metrics.json` |
+| `make report` | Build `reports/final_report.pdf` from `reports/final_report.md` |
 
 Each stage can also be run individually in the same order.
 
 The pipeline stops if a stage fails.
+
+### Final finding
+
+Website: https://yyhcoding.github.io/DS5110-Final-Project-Activity/
+
+Full report: [reports/final_report.pdf](reports/final_report.pdf)
+
+The improved model is only slightly better than a random guess on all 4,378 June listings:
+average precision 0.116 against 0.095, a gain of 0.020 (95% interval 0.004 to 0.047).
+
+- **June listings also seen in March:** the gain is 0.078 (0.034 to 0.162). Of the 106 listings
+  flagged, 20% were gone by September, against 7% of the whole group.
+- **June listings not seen in March:** the gain is 0.000 (-0.016 to 0.027), so the flags do not help.
+
+Details and limits are in the [final report](reports/final_report.md).
 
 ### Milestone 3 reports
 
@@ -107,9 +124,23 @@ Contributions — Milestone 3: Prototype review
 
 - Yanhui Yang (Delivery Lead): Reproduced the data and model pipeline from a fresh clone using Python 3.12, verified all 12 raw-file checksums, passed all 13 data validation checks and 7 unit tests, and reproduced the baseline model results. Extended the Makefile with sequential `make all`, `make eda`, and `make model` targets. Developed the exploratory analysis script (`src/eda.py`), five reproducible figures, and the EDA report (`reports/eda.md`) examining snapshot coverage, class imbalance, missingness shift, feature distributions, and cohort differences. Reviewed and approved the model prototype, providing feedback on temporal leakage, evaluation metrics, and interpretation of model scores. Updated the reproducibility instructions and project documentation. Reviewed [PR #13](https://github.com/YYHcoding/DS5110-Final-Project-Activity/pull/13).
 
+Roles — Milestone 4: Final
+
+| Team member | Role |
+|---|---|
+| Niranjan | Delivery Lead |
+| Yanhui Yang | Data Lead |
+| Christoph Dittrich | Model Lead |
+
+Contributions — Milestone 4: Final
+
+- Niranjan (Delivery Lead): Built the website (`src/build_site.py`, `docs/`) and the PDF report (`src/build_report.py`), added `make site` and `make report` to `make all`, wrote section 1 of the final report and updated this README ([PR #18](https://github.com/YYHcoding/DS5110-Final-Project-Activity/pull/18)). Reviewed [PR #17](https://github.com/YYHcoding/DS5110-Final-Project-Activity/pull/17) and [PR #19](https://github.com/YYHcoding/DS5110-Final-Project-Activity/pull/19).
+- Yanhui Yang (Data Lead): Validated all 6,259 disappearance labels, extended the EDA with review history and scrape timing (`src/final_data_checks.py`), updated the data quality report and added the checks to `make eda` ([PR #17](https://github.com/YYHcoding/DS5110-Final-Project-Activity/pull/17)). Wrote section 2 of the final report and updated the interpretation in section 5 ([PR #19](https://github.com/YYHcoding/DS5110-Final-Project-Activity/pull/19)). Reviewed [PR #16](https://github.com/YYHcoding/DS5110-Final-Project-Activity/pull/16) and [PR #18](https://github.com/YYHcoding/DS5110-Final-Project-Activity/pull/18).
+- Christoph Dittrich (Model Lead): Built the improved model, set the threshold, ran the locked September test and wrote sections 3 to 6 of the final report ([PR #16](https://github.com/YYHcoding/DS5110-Final-Project-Activity/pull/16)).
+
 ## AI use
 
-- Niranjan: The data card content and the audit decisions are my own: what counts as a bad row, the schema rules, which checks to run, and what the findings mean for our question. I used Claude (Anthropic) for support: wording one line of the data card, running the fresh-clone `make data` test, and drafting help on my review comments and the data audit. I reviewed and revised everything. For Milestone 3 I used Claude to help draft the model script, the model report and my review comments. I ran, checked and revised everything myself.
+- Niranjan: The data card content and the audit decisions are my own: what counts as a bad row, the schema rules, which checks to run, and what the findings mean for our question. I used Claude (Anthropic) for support: wording one line of the data card, running the fresh-clone `make data` test, and drafting help on my review comments and the data audit. I reviewed and revised everything. For Milestone 3 I used Claude to help draft the model script, the model report and my review comments. I ran, checked and revised everything myself. For Milestone 4 Claude supported drafting the website, the scripts behind `make site` and `make report`, my report sections and the README updates.
 - Christoph: I used Claude to help me brainstorm what an ideal file structure could look like for the repository. I also used Claude to help me correct a few minor errors that I encountered when writing the makefile. Finally, I used Claude to help guide me through generating MANIFEST.sha256. I read and verified everything that Claude helped me with. For Milestone 2, I used Claude to help me figure out why requirements.txt does not install in ds5110, and updated the file accordingly. 
 
 For milestone 3 I used Claude to help me draft the initial structure of audit_numbers.py just to understand what we would need to include here. I made additions/changes/edits where neccessary and checked everything for understanding and accuracy. I also used Claude to help me draft the intial function structure/skeleton of features.py. Finally, I used Claude to generate an intial version of the missingness.md file/report based on the numbers that we get when audit_numbers.py is run. I double checked all the data/explanations for completeness and accuracy and made additions/edits where neccessary.
@@ -128,3 +159,7 @@ README updates. I executed the data, validation, feature,
 model, and EDA stages locally and checked their outputs.
 I remain responsible for reviewing the implementation,
 verifying the findings, and explaining the submitted work.
+
+For Milestone 4, ChatGPT assisted with code drafting, methodological review, statistical
+interpretation, and documentation. I executed the scripts locally and verified the reported
+statistics against the modeling table and SQLite database.

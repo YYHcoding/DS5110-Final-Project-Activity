@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Which Boston Airbnb listings will disappear next?</title>
+<style>
+  body { margin: 0; background: #ffffff; color: #1d2733; font: 18px/1.6 system-ui, sans-serif; }
+  main { max-width: 720px; margin: 0 auto; padding: 48px 20px; }
+  h1 { font-size: 2.1rem; line-height: 1.2; margin: 0 0 12px; }
+  h2 { font-size: 1.35rem; margin: 40px 0 8px; }
+  img { width: 100%; height: auto; }
+  figure { margin: 24px 0; }
+  figcaption, footer { color: #566270; font-size: 0.9rem; }
+  footer { border-top: 1px solid #d9dfe5; margin-top: 48px; padding-top: 16px; }
+  a { color: #1a5fb4; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Which Boston Airbnb listings will disappear next?</h1>
+  <p>Listings come and go. Of the $n_all Airbnb listings we saw in Boston in June 2026,
+  $gone_all were gone by September. We built a model that flags the listings most likely to
+  leave, so that someone could check on those first.</p>
+
+  <h2>What we found</h2>
+  <p><strong>The flags help, but only for listings we had already seen in March.</strong>
+  In that group, $seen_flagged of flagged listings left, compared with $seen_gone of the whole
+  group. That is about $lift times as many.</p>
+
+  <figure>
+    <img src="figures/site_finding.png" alt="Bar chart of the share of listings gone by September.
+    Also seen in March: $seen_gone of all listings, $seen_flagged of flagged listings.
+    Not seen in March: $unseen_gone of all listings, $unseen_flagged of flagged listings.">
+    <figcaption>If the flags work, the blue bar should be much taller than the grey one.
+    It is on the left, but not on the right.</figcaption>
+  </figure>
+
+  <h2>Where it fails</h2>
+  <p><strong>For listings we had not seen in March, a flag tells you nothing.</strong>
+  The model flagged $unseen_flagged_rate of them, and those left no more often than the rest.</p>
+  <p>One possible reason is that June looked different from March. In March, 6.3% of listings
+  had no reviews, and 28.0% of those left. In June, 20.7% had no reviews, and only 13.9% of those
+  left. So what the model learned about listings without reviews was less true in June. This fits
+  the result, but it does not prove the cause.</p>
+
+  <h2>How to read this</h2>
+  <ul>
+    <li><strong>"Gone" does not mean "closed".</strong> The listing was missing from the next
+    snapshot. The host may have paused it, hidden it or listed it again.</li>
+    <li><strong>The flags miss many leavers.</strong> Even among listings seen in March, they
+    caught $seen_found of the $seen_leavers that left.</li>
+    <li><strong>Some of the June data is late.</strong> $n_late of the $n_all June listings were
+    collected on July 6, so they may include information from after June 15. Leaving them out
+    gives a similar overall result.</li>
+    <li><strong>This is not about causes.</strong> We can say which listings tend to leave,
+    not why.</li>
+    <li><strong>It covers public listings only.</strong> We cannot see rentals that Airbnb
+    hides or that are offered elsewhere.</li>
+  </ul>
+
+  <footer>
+    <p>We trained on listings from March 2026, labelled by who was still there in June. We then
+    tested once on June listings, labelled in September.
+    <a href="https://github.com/YYHcoding/DS5110-Final-Project-Activity/blob/main/reports/final_report.pdf">Full report (PDF)</a>,
+    <a href="https://github.com/YYHcoding/DS5110-Final-Project-Activity">code</a>.</p>
+    <p>Data: <a href="https://insideairbnb.com/get-the-data/">Inside Airbnb</a>, Boston,
+    <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>.
+    DS 5110, Northeastern University, Fall 2026, Team 3: Chris Dittrich, Niranjan Sawarkar,
+    Yanhui Yang.</p>
+  </footer>
+</main>
+</body>
+</html>
